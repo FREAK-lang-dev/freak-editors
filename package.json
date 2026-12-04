@@ -3,7 +3,7 @@
   "private": true,
   "engines": { "node": ">=22" },
   "scripts": {
-    "test": "node tests/highlighting.cjs"
+    "test": "node tests/highlighting.cjs && node --test tests/toolchain.cjs"
   },
   "devDependencies": {
     "@vscode/vsce": "4.0.0",

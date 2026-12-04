@@ -3,6 +3,7 @@ const path = require('path');
 const fs = require('fs');
 const { execFile, execSync } = require('child_process');
 const { LanguageClient, TransportKind } = require('vscode-languageclient/node');
+const { nativeServers } = require('./toolchain');
 
 let client = null;
 let outputChannel = null;
@@ -18,6 +19,8 @@ const COMMANDS = [
     { id: 'freak.hangarAdd', label: '$(add) Hangar: Add Dependency', hangar: ['add'] },
     { id: 'freak.hangarOutdated', label: '$(versions) Hangar: Show Outdated', hangar: ['outdated'] },
     { id: 'freak.hangarAudit', label: '$(shield) Hangar: Audit', hangar: ['audit'] },
+    { id: 'freak.hangarSearch', label: '$(search) Hangar: Search Registry', hangar: ['search'] },
+    { id: 'freak.hangarTree', label: '$(list-tree) Hangar: Show Dependency Tree', hangar: ['tree'] },
     { id: 'freak.hangarLogin', label: '$(sign-in) Hangar: Log In', hangar: ['auth', 'login'] },
     { id: 'freak.hangarStatus', label: '$(account) Hangar: Account Status', hangar: ['auth', 'status'] },
     { id: 'freak.hangarLogout', label: '$(sign-out) Hangar: Log Out', hangar: ['auth', 'logout'] },
@@ -141,13 +144,18 @@ function hangarProject() {
 }
 
 async function runHangar(args) {
-    const needsProject = args[0] !== 'auth';
+    const needsProject = args[0] !== 'auth' && args[0] !== 'search';
     const project = needsProject ? hangarProject() : null;
     if (needsProject && !project) {
         vscode.window.showWarningMessage('FREAK: no hangar.toml found. Run `hangar init` in your project first.');
         return;
     }
     args = [...args];
+    if (args[0] === 'search') {
+        const query = await vscode.window.showInputBox({ prompt: 'Search Hangar packages', placeHolder: 'HTTP server' });
+        if (!query?.trim()) return;
+        args.push(query.trim());
+    }
     if (args[0] === 'add') {
         const name = await vscode.window.showInputBox({
             prompt: 'Package to add',
@@ -173,7 +181,7 @@ async function runHangar(args) {
         : ((vscode.workspace.workspaceFolders || [])[0] || { uri: { fsPath: process.cwd() } }).uri.fsPath;
     // Hangar reads the manifest and sources from disk; never run (above all
     // publish) against files that failed to save.
-    if (!(await vscode.workspace.saveAll(false))) {
+    if (needsProject && !(await vscode.workspace.saveAll(false))) {
         vscode.window.showErrorMessage('FREAK: some files could not be saved, so Hangar was not run.');
         return;
     }
@@ -181,6 +189,13 @@ async function runHangar(args) {
 }
 
 async function testProject() {
+    const project = hangarProject();
+    if (project) {
+        if (await vscode.workspace.saveAll(false)) {
+            await runCompiler('test', ['test'], project.dir, project.folder);
+        }
+        return;
+    }
     const editor = vscode.window.activeTextEditor;
     const folder = (editor && vscode.workspace.getWorkspaceFolder(editor.document.uri))
         || (vscode.workspace.workspaceFolders || [])[0];
@@ -188,8 +203,9 @@ async function testProject() {
         vscode.window.showWarningMessage('FREAK: open a project folder to run its tests.');
         return;
     }
-    await vscode.workspace.saveAll(false);
-    await runCompiler('test', ['test'], folder.uri.fsPath, folder);
+    if (await vscode.workspace.saveAll(false)) {
+        await runCompiler('test', ['test'], folder.uri.fsPath, folder);
+    }
 }
 
 async function showCommands() {
@@ -234,21 +250,16 @@ async function startServer(context) {
         return launchClient({ command: command[0], args: command.slice(1), transport: TransportKind.stdio }, config);
     }
 
-    // The native server (freak-lsp) answers from the Maverick compiler's
-    // queries. `auto` uses it when it is installed and keeps the Python
-    // server otherwise.
+    // Prefer the compiler's bundled server, then standalone native builds.
     const choice = config.get('lsp.server', 'auto');
     if (choice !== 'python') {
-        const native = findNativeServer();
-        if (native) {
-            outputChannel.appendLine(`Server: ${native}`);
-            // In `auto`, a native server that will not start falls back to Python.
-            const started = await launchClient({ command: native, args: [], transport: TransportKind.stdio }, config, choice === 'auto');
-            if (started || choice === 'freak-lsp') return;
-            outputChannel.appendLine('freak-lsp did not start; trying the bundled Python server');
+        for await (const native of nativeServers(compilerPath(), line => outputChannel.appendLine(line))) {
+            outputChannel.appendLine(`Server: ${[native.command, ...native.args].join(' ')}`);
+            if (await launchClient({ ...native, transport: TransportKind.stdio }, config, true)) return;
         }
+        outputChannel.appendLine('No compatible native FREAK server started. Trying the bundled Python server.');
         if (choice === 'freak-lsp') {
-            vscode.window.showWarningMessage('FREAK: freak-lsp was not found on PATH or next to the compiler; using the bundled Python server.');
+            vscode.window.showWarningMessage('FREAK: no compatible native language server started. Trying Python. See the FREAK output for details.');
         }
     }
 
@@ -303,10 +314,12 @@ async function launchClient(serverOptions, config, quiet = false) {
     const clientOptions = {
         documentSelector: [{ scheme: 'file', language: 'freak' }],
         outputChannel: outputChannel,
+        ...(quiet && { initializationFailedHandler: () => false }),
         initializationOptions: {
             compilerPath: compilerPath(),
             compilerDiagnostics: config.get('diagnostics.compiler', true),
             maverickDiagnostics: config.get('diagnostics.maverick', false),
+            languageVersion: config.get('lsp.languageVersion', 'v3.5'),
         },
     };
 
@@ -351,26 +364,6 @@ function restartServer(context) {
     };
     restarting = restarting.then(run, run);
     return restarting;
-}
-
-// freak-lsp on PATH, else beside the configured compiler.
-function findNativeServer() {
-    const names = process.platform === 'win32' ? ['freak-lsp.exe', 'freak-lsp'] : ['freak-lsp'];
-    const dirs = (process.env.PATH || '').split(path.delimiter).filter(Boolean);
-    const compiler = compilerPath();
-    if (path.isAbsolute(compiler)) dirs.unshift(path.dirname(compiler));
-    for (const dir of dirs) {
-        for (const name of names) {
-            const candidate = path.join(dir, name);
-            try {
-                if (!fs.statSync(candidate).isFile()) continue;
-                // Windows has no execute bit; elsewhere skip files we cannot run.
-                if (process.platform !== 'win32') fs.accessSync(candidate, fs.constants.X_OK);
-                return candidate;
-            } catch (e) {}
-        }
-    }
-    return null;
 }
 
 function findPython() {

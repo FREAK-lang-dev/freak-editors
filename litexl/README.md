@@ -39,9 +39,10 @@ config.plugins.language_freak = {
   compiler_diagnostics = true,
   lsp = true,
   -- Optional: start another stdio language server instead of the bundled one.
-  -- server_command = { "freak-lsp" },
+  -- server_command = { "freak", "lsp" }, -- for a compiler archive with the native server
 }
 ```
 
-The server is the same lightweight text-based one the VS Code extension bundles;
-it is not compiler-backed type or borrow analysis beyond what `freak check` reports.
+You can also use `{ "freak-lsp" }` for a standalone native server. The default
+Python server uses lightweight text-based language features and gets its
+compiler diagnostics from `freak check`.

@@ -37,12 +37,17 @@ PATH, or to pass options, add to Zed's settings:
 {
   "lsp": {
     "freak-lsp": {
-      "binary": { "path": "/path/to/freak-lsp" },
+      "binary": { "path": "/path/to/freak", "arguments": ["lsp"] },
       "initialization_options": { "compilerPath": "freak", "maverickDiagnostics": false }
     }
   }
 }
 ```
+
+Use the command above with an archive that bundles the server. With a
+standalone server, set `path` to `freak-lsp` and omit `arguments`. Set
+`initialization_options.languageVersion` to `"v4"` for preview completions on
+servers that support language modes.
 
 Without `freak-lsp` the extension still provides highlighting and snippets. The grammar covers common FREAK forms
 through the 0.15.0 loops (`while`, ranges with `step`, C-style `for`) and `grounded pilot`,

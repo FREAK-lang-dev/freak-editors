@@ -63,7 +63,7 @@ def package(output: Path, version: str) -> list[Path]:
         vscode = stage / "vscode"
         copy_files(ROOT / "vscode/freak-lang", vscode, [
             "package.json", "package-lock.json", ".vscodeignore", "README.md",
-            "extension.js", "language-configuration.json",
+            "extension.js", "toolchain.js", "language-configuration.json",
             "syntaxes/freak.tmLanguage.json", "icons/freak-file.svg",
             "snippets/freak.json",
         ])

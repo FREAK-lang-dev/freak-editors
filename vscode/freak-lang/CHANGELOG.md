@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- Discover the compiler's bundled language server and check its version before
+  starting it. Keep standalone native servers and the Python fallback.
+- Choose shipping V3.5 or Maverick preview completions in VS Code when the
+  native server supports language modes.
+- Search the Hangar registry and show the dependency tree from the Command
+  Palette. Test Project selects the enclosing Hangar project in nested folders.
+
 ## [0.15.2] - 2026-11-20
 
 ### Added
