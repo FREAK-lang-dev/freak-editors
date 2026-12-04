@@ -132,12 +132,19 @@
           "type": "string",
           "enum": ["auto", "freak-lsp", "python"],
           "enumDescriptions": [
-            "Use the native freak-lsp server when it is on PATH or next to the compiler, else the bundled Python server",
-            "Use the native freak-lsp server (falls back to Python with a warning when it is missing)",
+            "Prefer the compiler's bundled server, then a compatible standalone freak-lsp and the bundled Python server",
+            "Prefer the native server and show a warning if VS Code falls back to Python",
             "Always use the bundled Python server"
           ],
           "default": "auto",
           "description": "Which FREAK language server to start"
+        },
+        "freak.lsp.languageVersion": {
+          "type": "string",
+          "enum": ["v3.5", "v4"],
+          "default": "v3.5",
+          "enumDescriptions": ["Shipping compiler", "Maverick preview (freak v4)"],
+          "description": "Language version for native completion suggestions"
         },
         "freak.lsp.command": {
           "type": "array",
@@ -203,6 +210,18 @@
         "title": "Audit Dependencies",
         "category": "Hangar",
         "icon": "$(shield)"
+      },
+      {
+        "command": "freak.hangarSearch",
+        "title": "Search Registry...",
+        "category": "Hangar",
+        "icon": "$(search)"
+      },
+      {
+        "command": "freak.hangarTree",
+        "title": "Show Dependency Tree",
+        "category": "Hangar",
+        "icon": "$(list-tree)"
       },
       {
         "command": "freak.hangarLogin",

@@ -38,7 +38,7 @@ def verify(artifacts: Path, version: str) -> None:
                 assert "extension/" + item["path"].removeprefix("./") in names
         snippets = json.loads(archive.read("extension/snippets/freak.json"))
         assert "extension/LICENSE.txt" in names
-        for filename in ("extension.js", "freak_lsp.py", "requirements.txt",
+        for filename in ("extension.js", "toolchain.js", "freak_lsp.py", "requirements.txt",
                          "node_modules/vscode-languageclient/lib/node/main.js",
                          "node_modules/vscode-jsonrpc/lib/node/main.js"):
             assert "extension/" + filename in names, filename

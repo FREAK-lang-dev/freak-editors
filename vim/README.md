@@ -89,6 +89,10 @@ it automatically, rooted at the nearest `hangar.toml` or `.git`. It gives
 hover, go to definition, document symbols, completion and `freak check`
 diagnostics.
 
+For a compiler archive that bundles the server, configure
+`lsp_cmd = { "freak", "lsp" }`. To opt into Maverick preview completions on a
+server that supports language modes, set `lsp_init_options = { languageVersion = "v4" }`.
+
 The release zip also carries the lightweight Python server under `lsp/`. To use
 it instead, install its dependencies and point the plugin at it:
 

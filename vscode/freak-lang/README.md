@@ -15,11 +15,16 @@ or a FREAK language release that bundles these assets. In VS Code, run
 code --install-extension freak-vscode-<version>.vsix
 ```
 
-Highlighting and snippets work immediately. The lightweight Python LSP adds
-keyword/symbol completion, hover, go to definition within a file, and basic text
-diagnostics. Install Python 3.11+ and accept the dependency installation prompt,
-or install the packaged `requirements.txt` into your chosen Python environment
-and set `freak.lsp.pythonPath` to that interpreter. Disable `freak.lsp.enabled`
+Highlighting and snippets work immediately. VS Code first tries `freak lsp`
+from the selected compiler, then `freak-lsp` beside that compiler or on PATH.
+When a server reports its release version, VS Code checks it against the
+compiler version and logs mismatches in **Output → FREAK**.
+
+If native startup fails, the lightweight bundled Python server supplies
+completion, hover, definition within a file, and basic diagnostics. Install
+Python 3.11+ and accept the dependency prompt, or install the packaged
+`requirements.txt` in the environment selected by `freak.lsp.pythonPath`.
+Use `freak.lsp.server` to select Python explicitly, or disable `freak.lsp.enabled`
 to use only highlighting and snippets.
 
 ## Compiler integration
@@ -32,7 +37,8 @@ With `freak` 0.15.0 or later on your `PATH` (or `freak.compilerPath` set):
   `freak.diagnostics.compiler`.
 - **Run, Check and Build** buttons in the editor title bar, and **FREAK: Test
   Project** in the Command Palette. Each runs as a task, so compiler errors also
-  land in the Problems panel.
+  land in the Problems panel. Test Project uses the nearest `hangar.toml` to
+  select the project when you are editing inside a nested package.
 - **Build settings.** `freak.build.optimization` (`O0`..`O3`) and
   `freak.build.lto` (`thin`, `full`, `off`) add `--O3`, `--tlto`, `--flto` and
   friends to Run and Build. `freak.diagnosticCast` (`off`, `minimal`, `normal`)
@@ -55,6 +61,8 @@ project that owns the active file (the nearest `hangar.toml`):
   uploading because a published version can't be replaced
 
 Registry and auth commands need FREAK 0.15.1 or later.
+**Search Registry...** and **Show Dependency Tree** require a compiler that
+provides `freak hangar search` and `freak hangar tree`.
 
 ## Another language server
 
@@ -62,6 +70,11 @@ Set `freak.lsp.command` to start a different FREAK language server over stdio,
 for example `["freak-lsp"]`. It replaces the bundled Python server, so Python is
 not needed. The compiler path and `freak.diagnostics.compiler` are still sent as
 initialization options (`compilerPath`, `compilerDiagnostics`).
+
+Set `freak.lsp.languageVersion` to `v4` for native Maverick preview
+completions when your server supports the option. The default is `v3.5` for
+the shipping compiler. Enable `freak.diagnostics.maverick` separately if you
+want live V4 diagnostics on the unsaved buffer.
 
 ## Features
 
