@@ -19,6 +19,7 @@ greet("Takeru")
 say gr
 pilot mut count = 0
 count = 1
+use std::
 """
 
 # What `freak check` 0.15.x prints for SOURCE's reassignment, colours included.
@@ -130,6 +131,14 @@ def verify(vsix: Path) -> None:
                     "textDocument": {"uri": uri}, "position": {"line": 6, "character": 6}}})
                 labels = [item["label"] for item in response(5)["items"]]
                 assert "greet" in labels and "grounded pilot" in labels, labels
+                send({"id": 7, "method": "textDocument/completion", "params": {
+                    "textDocument": {"uri": uri}, "position": {"line": 9, "character": 9}}})
+                labels = [item["label"] for item in response(7)["items"]]
+                assert "math" in labels and "json" in labels and "thread" not in labels, labels
+                send({"id": 8, "method": "textDocument/completion", "params": {
+                    "textDocument": {"uri": uri}, "position": {"line": 9, "character": 0}}})
+                labels = [item["label"] for item in response(8)["items"]]
+                assert "task" in labels and "doctrine" not in labels and "isekai" not in labels, labels
                 send({"id": 3, "method": "textDocument/definition", "params": {
                     "textDocument": {"uri": uri}, "position": {"line": 5, "character": 2}}})
                 assert response(3)["range"]["start"] == {"line": 0, "character": 5}

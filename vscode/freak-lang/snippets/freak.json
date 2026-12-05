@@ -47,14 +47,12 @@
     ],
     "description": "Implement methods for a shape"
   },
-  "Doctrine": {
-    "prefix": "doctrine",
+  "Shape Value": {
+    "prefix": "shapevalue",
     "body": [
-      "doctrine ${1:Name} {",
-      "    task ${2:method}(self${3:, params}) -> ${4:void}",
-      "}"
+      "pilot ${1:value} = ${2:ShapeName} { ${3:field}: ${4:value} }"
     ],
-    "description": "Declare a doctrine (trait/interface)"
+    "description": "Create a value of an existing shape"
   },
   "Pilot Variable": {
     "prefix": "pilot",
@@ -122,11 +120,11 @@
   "Training Arc": {
     "prefix": "training",
     "body": [
-      "training arc ${1:i} from ${2:0} to ${3:n} {",
+      "training arc until ${1:condition} max ${2:10} sessions {",
       "    $0",
       "}"
     ],
-    "description": "Bounded loop (compiler-verified termination)"
+    "description": "V3.5 training arc with a condition and a session limit"
   },
   "For Each": {
     "prefix": "foreach",
@@ -170,18 +168,20 @@
   "Use Import": {
     "prefix": "use",
     "body": [
-      "use ${1:std::${2:module}}"
+      "use std::${1:math}"
     ],
     "description": "Import a module"
   },
-  "Test Block": {
+  "Project Test": {
     "prefix": "test",
     "body": [
-      "test \"${1:description}\" {",
-      "    expect ${2:actual} to be ${3:expected}",
+      "task main() -> int {",
+      "    if ${1:condition} { give back 0 }",
+      "    say \"${2:Test failed}\"",
+      "    give back 1",
       "}"
     ],
-    "description": "Test with expectation"
+    "description": "V3.5 project test entry point for a source file listed in hangar.toml [tests]"
   },
   "Extern Declaration": {
     "prefix": "extern",
@@ -190,25 +190,19 @@
     ],
     "description": "External function declaration"
   },
-  "Isekai Block": {
-    "prefix": "isekai",
+  "List Binding": {
+    "prefix": "list",
     "body": [
-      "isekai {",
-      "    $0",
-      "} bringing back {",
-      "    ${1:exports}",
-      "}"
+      "pilot ${1:items}: List<${2:int}> = [$0]"
     ],
-    "description": "Isolated scope with exports"
+    "description": "Create a typed list"
   },
-  "Trust Me Block": {
-    "prefix": "trust",
+  "Task Call Binding": {
+    "prefix": "call",
     "body": [
-      "trust-me {",
-      "    $0",
-      "}"
+      "pilot ${1:value} = ${2:task_name}(${3:arguments})$0"
     ],
-    "description": "Unsafe block"
+    "description": "Bind the result of a task call"
   },
   "While": {
     "prefix": "while",
@@ -274,12 +268,11 @@
   "Read Checked": {
     "prefix": "readchecked",
     "body": [
-      "pilot ${1:r} = fs::read_checked(${2:path})",
-      "check result ${1:r} {",
-      "    ok(${3:text}) -> { $0 }",
-      "    err(${4:e}) -> { say \"could not read: \" + ${4:e} }",
+      "check result fs::read_checked(${1:path}) {",
+      "    ok(${2:text}) -> { $0 }",
+      "    err(${3:e}) -> { say \"could not read: \" + ${3:e} }",
       "}"
     ],
-    "description": "Read a file, telling a missing one from an empty one"
+    "description": "V3.5 checked read inside a task, with separate success and error branches"
   }
 }
