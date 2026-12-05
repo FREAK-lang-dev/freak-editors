@@ -25,6 +25,7 @@ test('discovers the matching bundled server and preserves standalone fallback', 
 
     let bundledOutput = 'freak-lsp 0.16.0\n';
     let standaloneOutput = '';
+    let standaloneTimeout = false;
     const logs = [];
     t.mock.method(childProcess, 'execFile', (command, args, options, reply) => {
         let output = '';
@@ -32,7 +33,8 @@ test('discovers the matching bundled server and preserves standalone fallback', 
         if (command === compiler && args[0] === 'lsp') output = bundledOutput;
         if (command === obsolete) output = 'freak-lsp 0.15.2\n';
         if (command === standalone) output = standaloneOutput;
-        return { stdin: { end: () => queueMicrotask(() => reply(null, output)) } };
+        const error = command === standalone && standaloneTimeout ? { killed: true } : null;
+        return { stdin: { end: () => queueMicrotask(() => reply(error, output)) } };
     });
     const { nativeServers } = require('../vscode/freak-lang/toolchain');
     const collect = () => Array.fromAsync(nativeServers('freak', line => logs.push(line)));
@@ -50,4 +52,8 @@ test('discovers the matching bundled server and preserves standalone fallback', 
     bundledOutput = 'freak-lsp 0.17.0\n';
     standaloneOutput = 'freak-lsp 0.15.2\n';
     assert.deepEqual(await collect(), []);
+
+    standaloneTimeout = true;
+    assert.deepEqual(await collect(), []);
+    assert(logs.some(line => line.includes('version probe timed out')));
 });

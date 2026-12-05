@@ -1,13 +1,17 @@
 const vscode = require('vscode');
 const path = require('path');
 const fs = require('fs');
-const { execFile, execSync } = require('child_process');
+const { execFile, execSync, spawn } = require('child_process');
 const { LanguageClient, TransportKind } = require('vscode-languageclient/node');
 const { nativeServers } = require('./toolchain');
 
 let client = null;
 let outputChannel = null;
 let statusItem = null;
+
+// Published native servers initialize without loading any source files.
+// Allow slow launches while keeping fallback available if stdio never responds.
+const NATIVE_INITIALIZE_TIMEOUT_MS = 5000;
 
 const COMMANDS = [
     { id: 'freak.runFile', label: '$(play) Run File', verb: 'run' },
@@ -78,7 +82,7 @@ async function activate(context) {
     context.subscriptions.push(statusItem);
     refreshVersion();
 
-    await startServer(context);
+    await restartServer(context);
 }
 
 function compilerPath() {
@@ -93,7 +97,7 @@ function runCompiler(label, args, cwd, scope) {
         scope || vscode.TaskScope.Workspace,
         label,
         'freak',
-        new vscode.ShellExecution(compilerPath(), args, { cwd }),
+        new vscode.ProcessExecution(compilerPath(), args, { cwd }),
         '$freak',
     );
     task.presentationOptions = { clear: true, panel: vscode.TaskPanelKind.Dedicated, showReuseMessage: false };
@@ -323,21 +327,41 @@ async function launchClient(serverOptions, config, quiet = false) {
         },
     };
 
-    client = new LanguageClient('freak-lsp', 'FREAK Language Server', serverOptions, clientOptions);
+    let child;
+    const stopProcess = () => {
+        if (!child || child.exitCode !== null || child.signalCode !== null) return;
+        child.stdin.destroy();
+        child.kill('SIGKILL');
+    };
+    const transport = quiet ? () => new Promise((resolve, reject) => {
+        const folder = vscode.workspace.workspaceFolders?.[0];
+        const cwd = folder?.uri.scheme === 'file' ? folder.uri.fsPath : undefined;
+        const spawned = spawn(serverOptions.command, serverOptions.args, { cwd, windowsHide: true });
+        child = spawned;
+        spawned.once('error', reject);
+        spawned.once('spawn', () => resolve(spawned));
+    }) : serverOptions;
+    const candidate = new LanguageClient('freak-lsp', 'FREAK Language Server', transport, clientOptions);
+    client = { candidate, stopProcess };
 
+    let timeout;
     try {
-        await client.start();
+        const starting = candidate.start();
+        await (quiet ? Promise.race([starting, new Promise((_, reject) => {
+            timeout = setTimeout(() => reject(new Error('native LSP initialization timed out')),
+                NATIVE_INITIALIZE_TIMEOUT_MS);
+        })]) : starting);
         outputChannel.appendLine('FREAK LSP started');
         return true;
     } catch (err) {
-        const failed = client;
-        client = null;
-        if (failed) {
-            try { await failed.stop(); } catch (e) {}
-        }
+        if (client?.candidate === candidate) client = null;
+        stopProcess();
+        try { await candidate.stop(); } catch (e) {}
         outputChannel.appendLine(`Failed to start LSP: ${err.message}`);
         if (!quiet) vscode.window.showErrorMessage(`FREAK LSP failed: ${err.message}`);
         return false;
+    } finally {
+        clearTimeout(timeout);
     }
 }
 
@@ -346,9 +370,11 @@ async function stopServer() {
     client = null;
     if (running) {
         try {
-            await running.stop();
+            await running.candidate.stop();
         } catch (err) {
             outputChannel.appendLine(`LSP stop failed: ${err.message}`);
+        } finally {
+            running.stopProcess();
         }
     }
 }
