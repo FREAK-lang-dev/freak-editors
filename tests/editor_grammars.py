@@ -14,6 +14,7 @@ GRAMMAR = ROOT / "zed/freak-lang/grammars/freak"
 LANGUAGE = ROOT / "zed/freak-lang/languages/freak"
 SAMPLE = ROOT / "tests/sample.fk"
 KOMA_SAMPLE = ROOT / "tests/koma/sample.koma"
+EXTERN = ROOT / "tests/extern.fk"
 CLI = ROOT / "node_modules/tree-sitter-cli" / (
     "tree-sitter.exe" if os.name == "nt" else "tree-sitter"
 )
@@ -28,6 +29,9 @@ def run(*args: str, grammar: Path | None = None) -> str:
 def main() -> None:
     parsed = run("parse", str(SAMPLE))
     assert "ERROR" not in parsed and "MISSING" not in parsed, parsed
+    native_ffi = run("parse", str(EXTERN))
+    assert "ERROR" not in native_ffi and "MISSING" not in native_ffi, native_ffi
+    assert all(node in native_ffi for node in ("extern_block", "extern_member", "extern_attribute")), native_ffi
     expected = {
         "highlights": [("keyword", "pilot"), ("function", "greet"),
                        ("type.builtin", "word"), ("number", "42"),
@@ -52,6 +56,11 @@ def main() -> None:
             ranges = re.findall(r"capture: (?:\d+ - )?indent, start: \((\d+), \d+\), end: \((\d+), \d+\)", result)
             assert len(ranges) >= 4, result
             assert all(int(end) > int(start) for start, end in ranges), result
+    highlights = run("query", str(LANGUAGE / "highlights.scm"), str(EXTERN))
+    for capture, token in (("type.builtin", "C"), ("property", "target_arch"),
+                           ("attribute", "link_name"), ("function", "root")):
+        assert any(f" - {capture}," in line and f"text: `{token}`" in line
+                   for line in highlights.splitlines()), (capture, token, highlights)
     print("Zed: sample parses without errors; all four queries compile and capture expected syntax")
 
 

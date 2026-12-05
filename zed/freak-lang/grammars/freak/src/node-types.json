@@ -51,6 +51,10 @@
           "named": true
         },
         {
+          "type": "extern_block",
+          "named": true
+        },
+        {
           "type": "extern_declaration",
           "named": true
         },
@@ -735,6 +739,10 @@
         },
         {
           "type": "expression_statement",
+          "named": true
+        },
+        {
+          "type": "extern_block",
           "named": true
         },
         {
@@ -1680,6 +1688,55 @@
     }
   },
   {
+    "type": "extern_attribute",
+    "named": true,
+    "fields": {
+      "name": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "allow_unwinder",
+            "named": false
+          },
+          {
+            "type": "link_name",
+            "named": false
+          }
+        ]
+      }
+    },
+    "children": {
+      "multiple": false,
+      "required": false,
+      "types": [
+        {
+          "type": "string",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "extern_block",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "extern_member",
+          "named": true
+        },
+        {
+          "type": "extern_option",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "extern_declaration",
     "named": true,
     "fields": {
@@ -1726,6 +1783,155 @@
       "types": [
         {
           "type": "parameter_list",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "extern_member",
+    "named": true,
+    "fields": {
+      "name": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          }
+        ]
+      },
+      "return_type": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "extern_type",
+            "named": true
+          }
+        ]
+      }
+    },
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "extern_attribute",
+          "named": true
+        },
+        {
+          "type": "extern_parameter",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "extern_option",
+    "named": true,
+    "fields": {
+      "abi": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "C",
+            "named": false
+          },
+          {
+            "type": "cdecl",
+            "named": false
+          },
+          {
+            "type": "system",
+            "named": false
+          },
+          {
+            "type": "sysv64",
+            "named": false
+          },
+          {
+            "type": "win64",
+            "named": false
+          }
+        ]
+      },
+      "key": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "link",
+            "named": false
+          },
+          {
+            "type": "load",
+            "named": false
+          },
+          {
+            "type": "target_arch",
+            "named": false
+          },
+          {
+            "type": "target_os",
+            "named": false
+          }
+        ]
+      },
+      "value": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "string",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "extern_parameter",
+    "named": true,
+    "fields": {
+      "name": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          }
+        ]
+      },
+      "type": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "extern_type",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "extern_type",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": false,
+      "required": true,
+      "types": [
+        {
+          "type": "identifier",
+          "named": true
+        },
+        {
+          "type": "primitive_type",
           "named": true
         }
       ]
@@ -5632,6 +5838,10 @@
           "named": true
         },
         {
+          "type": "extern_block",
+          "named": true
+        },
+        {
           "type": "extern_declaration",
           "named": true
         },
@@ -6996,6 +7206,10 @@
     "named": false
   },
   {
+    "type": "C",
+    "named": false
+  },
+  {
     "type": "FALSE",
     "named": false
   },
@@ -7052,6 +7266,10 @@
     "named": false
   },
   {
+    "type": "allow_unwinder",
+    "named": false
+  },
+  {
     "type": "and",
     "named": false
   },
@@ -7080,6 +7298,10 @@
     "named": false
   },
   {
+    "type": "cdecl",
+    "named": false
+  },
+  {
     "type": "char",
     "named": false
   },
@@ -7090,6 +7312,10 @@
   {
     "type": "comment",
     "named": true
+  },
+  {
+    "type": "const",
+    "named": false
   },
   {
     "type": "continue_statement",
@@ -7220,6 +7446,18 @@
     "named": false
   },
   {
+    "type": "link",
+    "named": false
+  },
+  {
+    "type": "link_name",
+    "named": false
+  },
+  {
+    "type": "load",
+    "named": false
+  },
+  {
     "type": "mono_no_aware",
     "named": false
   },
@@ -7296,6 +7534,22 @@
     "named": true
   },
   {
+    "type": "system",
+    "named": false
+  },
+  {
+    "type": "sysv64",
+    "named": false
+  },
+  {
+    "type": "target_arch",
+    "named": false
+  },
+  {
+    "type": "target_os",
+    "named": false
+  },
+  {
     "type": "task",
     "named": false
   },
@@ -7358,6 +7612,10 @@
   {
     "type": "wildcard_pattern",
     "named": true
+  },
+  {
+    "type": "win64",
+    "named": false
   },
   {
     "type": "with",

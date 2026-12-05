@@ -1,0 +1,6 @@
+use std::ffi
+
+extern [C, link="m", if target_arch = "x86_64"] {
+    @link_name("sqrt")
+    task root(value: c_double) -> c_double
+}
