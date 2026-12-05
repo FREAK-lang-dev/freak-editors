@@ -9,7 +9,7 @@ snippets = ["snippets/freak.json"]
 
 [grammars.freak]
 repository = "https://github.com/FREAK-lang-dev/tree-sitter-freak"
-rev = "6615d6163b7cbcbdf79ad6ba959e185371d1032c"
+rev = "04f063b91d653120f3ee9b2158d99c7a6ca30a6d"
 
 [grammars.koma]
 repository = "https://github.com/FREAK-lang-dev/tree-sitter-freak"
