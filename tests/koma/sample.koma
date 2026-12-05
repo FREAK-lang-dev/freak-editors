@@ -1,0 +1,12 @@
+@-- counter card
+@koma counter
+@hold words roster
+@cue bump {
+    if true {
+        stir count = count + 1
+    }
+    pilot caption = "}"
+}
+<button @click="bump" ?disabled="{count > 9}">{count}</button>
+<koma:card @key="{count}"/>
+\{literal\} {!caption}

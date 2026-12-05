@@ -3,6 +3,10 @@
 Syntax highlighting, bracket matching, indentation, outline, comment toggling,
 and the same snippet library as the VS Code extension.
 
+Kamishibai `.koma` templates use a separate parser with highlighting, an outline
+for templates and cues, and the FREAK grammar embedded in code and holes. Use a
+`koma` fence for the same highlighting in Markdown.
+
 ## Install
 
 1. Download `freak-zed-<version>.zip` from a

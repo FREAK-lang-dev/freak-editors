@@ -144,6 +144,8 @@ def regex_checks(editor: str, temporary: Path) -> None:
         "filetype plugin indent on",
         "syntax on",
         "let g:results = {'syntax': [], 'files': {}}",
+        "let g:markdown_fenced_languages = ['python']",
+        "runtime plugin/freak_markdown.vim",
     ]
     for fixture in FIXTURES:
         lines += [
@@ -163,7 +165,21 @@ def regex_checks(editor: str, temporary: Path) -> None:
             "let g:results.files[expand('%:t')].indented = getline(1, '$')",
             "set nomodified",
         ]
-    lines += [f"call writefile([json_encode(g:results)], {json.dumps(str(output))})", "qall!"]
+    koma = ROOT / "tests/koma/sample.koma"
+    koma_cases = [("@-- counter", "@--", "komaComment"), ("@koma counter", "counter", "komaName"),
+                  ("stir count", "stir", "komaMutation"), ("pilot caption", "pilot", "freakStorage"),
+                  ("<koma:card", "koma:card", "komaTagName"), ("@click=", "@click", "komaBinding")]
+    lines += [f"execute 'edit' fnameescape({json.dumps(str(koma))})",
+              "let g:results.koma = {'filetype': &filetype, 'commentstring': &commentstring, 'groups': []}"]
+    for context, token, _ in koma_cases:
+        line, column = position(koma, context, token)
+        lines.append(f"call add(g:results.koma.groups, synIDattr(synID({line}, {column}, 1), 'name'))")
+    markdown = temporary / "koma-fences.md"
+    markdown.write_text("```fk\npilot n = 1\n```\n\n```koma\n@koma counter\n```\n", encoding="utf-8")
+    lines += [f"execute 'edit' fnameescape({json.dumps(str(markdown))})",
+              "let g:results.fences = [synIDattr(synID(2, 1, 1), 'name'), synIDattr(synID(6, 1, 1), 'name')]",
+              "let g:results.fence_aliases = g:markdown_fenced_languages",
+              f"call writefile([json_encode(g:results)], {json.dumps(str(output))})", "qall!"]
     vimscript(script, lines)
     if Path(editor).stem == "nvim":
         command = [editor, "--headless", "-u", "NONE", "-i", "NONE", "-n",
@@ -187,8 +203,12 @@ def regex_checks(editor: str, temporary: Path) -> None:
                 failures.append(f"{fixture.name}:{number} re-indents to {got!r}, want {want!r}")
         assert len(canonical) == len(info["indented"]), fixture
     assert not failures, "\n".join(failures)
+    assert results["koma"] == {"filetype": "koma", "commentstring": "@-- %s",
+                               "groups": [group for _, _, group in koma_cases]}, results["koma"]
+    assert results["fences"] == ["freakStorage", "komaDirective"], results["fences"]
+    assert results["fence_aliases"] == ["python", "freak", "fk=freak", "koma"], results["fence_aliases"]
     print(f"{Path(editor).stem}: {len(SYNTAX)} regex syntax groups and indentation of "
-          f"{len(FIXTURES)} fixtures match")
+          f"{len(FIXTURES)} fixtures, plus Koma and Markdown fences, match")
 
 
 def pinned_revision() -> str:

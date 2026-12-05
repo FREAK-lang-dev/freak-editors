@@ -4,6 +4,10 @@ Syntax highlighting for `.fk` files, `--` comment toggling, and the bundled
 Python language server when the [lsp plugin](https://github.com/lite-xl/lite-xl-lsp)
 is installed. Requires Lite XL 2.1 or later.
 
+Kamishibai `.koma` files get template highlighting, embedded FREAK and `@--`
+comments. The built-in Markdown plugin highlights `freak`, `fk` and `koma`
+fences when loaded.
+
 ## Install
 
 1. Download `freak-litexl-<version>.zip` from a

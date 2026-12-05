@@ -4,6 +4,10 @@ Syntax highlighting, indentation and `--` comments for `.fk` files in Vim 8.2+
 and Neovim 0.9+. Neovim can also use the tree-sitter-freak parser for
 highlighting and folds, and start the FREAK language server.
 
+Kamishibai `.koma` files have template and embedded FREAK highlighting and
+`@--` comments in Vim and Neovim. The built-in Markdown syntax also highlights
+`freak`, `fk` and `koma` fences.
+
 The same directory serves both editors:
 
 | File | Vim | Neovim |

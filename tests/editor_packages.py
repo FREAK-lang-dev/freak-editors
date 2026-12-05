@@ -56,6 +56,12 @@ def verify(artifacts: Path, version: str) -> None:
         assert grammar == source_manifest["grammars"]["freak"]
         assert re.fullmatch(r"[0-9a-f]{40}", grammar["rev"])
         assert grammar["repository"] == "https://github.com/FREAK-lang-dev/tree-sitter-freak"
+        assert manifest["grammars"]["koma"] == source_manifest["grammars"]["koma"]
+        assert manifest["grammars"]["koma"]["path"] == "koma"
+        koma = tomllib.loads(archive.read("freak-zed/languages/koma/config.toml").decode())
+        assert koma["grammar"] == "koma" and koma["path_suffixes"] == ["koma"]
+        for name in ("highlights", "injections", "outline"):
+            assert archive.read(f"freak-zed/languages/koma/{name}.scm")
         language = tomllib.loads(archive.read("freak-zed/languages/freak/config.toml").decode())
         assert language["grammar"] == "freak" and "fk" in language["path_suffixes"]
         assert manifest["snippets"] == ["snippets/freak.json"]
@@ -74,6 +80,7 @@ def verify(artifacts: Path, version: str) -> None:
         plugin = archive.read("language_freak/init.lua").decode()
         assert plugin.startswith("-- mod-version:3")
         assert 'files = { "%.fk$" }' in plugin and '"freak_lsp.py"' in plugin
+        assert 'files = { "%.koma$" }' in plugin and '"freak|fk"' in plugin
         assert archive.read("language_freak/freak_lsp.py") == (ROOT / "lsp/freak_lsp.py").read_bytes()
         assert archive.read("language_freak/requirements.txt") == (ROOT / "lsp/requirements.txt").read_bytes()
 
@@ -85,6 +92,7 @@ def verify(artifacts: Path, version: str) -> None:
             assert archive.read(f"freak-vim/{name}") == (ROOT / "vim" / name).read_bytes(), name
         assert archive.read("freak-vim/lsp/freak_lsp.py") == (ROOT / "lsp/freak_lsp.py").read_bytes()
         assert b"setfiletype freak" in archive.read("freak-vim/ftdetect/freak.vim")
+        assert b"setfiletype koma" in archive.read("freak-vim/ftdetect/freak.vim")
 
     sums = (artifacts / "SHA256SUMS").read_text(encoding="utf-8").split()[1::2]
     assert sums == [f"freak-vscode-{version}.vsix", f"freak-zed-{version}.zip",

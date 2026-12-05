@@ -13,13 +13,14 @@ ROOT = Path(__file__).resolve().parents[1]
 GRAMMAR = ROOT / "zed/freak-lang/grammars/freak"
 LANGUAGE = ROOT / "zed/freak-lang/languages/freak"
 SAMPLE = ROOT / "tests/sample.fk"
+KOMA_SAMPLE = ROOT / "tests/koma/sample.koma"
 CLI = ROOT / "node_modules/tree-sitter-cli" / (
     "tree-sitter.exe" if os.name == "nt" else "tree-sitter"
 )
 
 
-def run(*args: str) -> str:
-    result = subprocess.run([str(CLI), *args], cwd=GRAMMAR, text=True,
+def run(*args: str, grammar: Path | None = None) -> str:
+    result = subprocess.run([str(CLI), *args], cwd=grammar or GRAMMAR, text=True,
                             capture_output=True, check=True)
     return result.stdout
 
@@ -54,20 +55,41 @@ def main() -> None:
     print("Zed: sample parses without errors; all four queries compile and capture expected syntax")
 
 
+def check_koma(grammar: Path) -> None:
+    parsed = run("parse", str(KOMA_SAMPLE), grammar=grammar)
+    assert "ERROR" not in parsed and "MISSING" not in parsed, parsed
+    languages = LANGUAGE.parent / "koma"
+    for query, captures in {
+        "highlights": [("keyword", "stir"), ("keyword", "@click"), ("tag", "koma:card")],
+        "outline": [("name", "counter"), ("name", "bump")],
+        "injections": [("injection.content", "count > 9")],
+    }.items():
+        result = run("query", str(languages / f"{query}.scm"), str(KOMA_SAMPLE), grammar=grammar)
+        for capture, token in captures:
+            assert any(f" - {capture}," in line and f"text: `{token}`" in line
+                       for line in result.splitlines()), (query, capture, token, result)
+    print("Zed: pinned Koma parser, highlights, outline and FREAK injections passed")
+
+
+def fetch_grammar(entry: dict, directory: Path) -> Path:
+    assert re.fullmatch(r"[0-9a-f]{40}", entry["rev"])
+    for command in (["git", "init", "--quiet"],
+                    ["git", "fetch", "--depth=1", entry["repository"], entry["rev"]],
+                    ["git", "checkout", "--quiet", "--detach", "FETCH_HEAD"]):
+        subprocess.run(command, cwd=directory, check=True, timeout=120)
+    return directory / entry.get("path", "")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--remote", action="store_true", help="Test the exact grammar Zed downloads")
     if parser.parse_args().remote:
         manifest = tomllib.loads((ROOT / "zed/freak-lang/extension.toml").read_text())
-        grammar = manifest["grammars"]["freak"]
-        assert re.fullmatch(r"[0-9a-f]{40}", grammar["rev"])
         with tempfile.TemporaryDirectory(prefix="freak-grammar-") as temporary:
-            GRAMMAR = Path(temporary)
-            for command in (["git", "init", "--quiet"],
-                            ["git", "fetch", "--depth=1", grammar["repository"], grammar["rev"]],
-                            ["git", "checkout", "--quiet", "--detach", "FETCH_HEAD"]):
-                subprocess.run(command, cwd=GRAMMAR, check=True, timeout=120)
+            GRAMMAR = fetch_grammar(manifest["grammars"]["freak"], Path(temporary))
             main()
+        with tempfile.TemporaryDirectory(prefix="koma-grammar-") as temporary:
+            check_koma(fetch_grammar(manifest["grammars"]["koma"], Path(temporary)))
     else:
         # Tree-sitter can write native build outputs beside the grammar.
         # Keep even the local smoke out of the source checkout.

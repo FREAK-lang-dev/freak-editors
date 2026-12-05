@@ -1,0 +1,6 @@
+name = "Koma"
+grammar = "koma"
+path_suffixes = ["koma"]
+line_comments = ["@-- "]
+tab_size = 4
+hard_tabs = false
