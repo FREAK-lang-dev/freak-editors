@@ -32,6 +32,8 @@ def main() -> None:
     native_ffi = run("parse", str(EXTERN))
     assert "ERROR" not in native_ffi and "MISSING" not in native_ffi, native_ffi
     assert all(node in native_ffi for node in ("extern_block", "extern_member", "extern_attribute")), native_ffi
+    indent = run("query", str(LANGUAGE / "indents.scm"), str(EXTERN))
+    assert re.search(r"capture: (?:\d+ - )?indent, start: \(2, \d+\), end: \(5, \d+\)", indent), indent
     expected = {
         "highlights": [("keyword", "pilot"), ("function", "greet"),
                        ("type.builtin", "word"), ("number", "42"),

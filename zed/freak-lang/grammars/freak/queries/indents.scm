@@ -9,6 +9,8 @@
 (impl_block "{" @start "}" @end) @indent
 (impl_block "{" @start "done" @end) @indent
 
+(extern_block "{" @start "}" @end) @indent
+
 (route_declaration "{" @start "}" @end) @indent
 (route_declaration "{" @start "done" @end) @indent
 
