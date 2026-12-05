@@ -11,6 +11,11 @@ snippets = ["snippets/freak.json"]
 repository = "https://github.com/FREAK-lang-dev/tree-sitter-freak"
 rev = "a4c96f6a77649673cde0e4245d81888fa43ffd6e"
 
+[grammars.koma]
+repository = "https://github.com/FREAK-lang-dev/tree-sitter-freak"
+rev = "b0956c7ed41149a06e02b809eec6c91d7ff594b9"
+path = "koma"
+
 [language_servers.freak-lsp]
 name = "freak-lsp"
 languages = ["FREAK"]

@@ -8,9 +8,9 @@ downloads. The current release, 0.15.2, works with FREAK 0.15.1.
 | Download | Install | Included support |
 |---|---|---|
 | `freak-vscode-<version>.vsix` | VS Code: **Extensions: Install from VSIX...** | Highlighting, snippets, brackets, file icon, Run/Check/Build/Test and Hangar commands, bundled Python LSP client/server |
-| `freak-zed-<version>.zip` | Extract, then Zed: **Install Dev Extension** on `freak-zed` | Highlighting, the same snippets, brackets, indentation, outline |
-| `freak-litexl-<version>.zip` | Extract into Lite XL's `plugins` directory | Highlighting, comment toggling, bundled Python LSP server for the `lsp` plugin |
-| `freak-vim-<version>.zip` | Extract into a Vim or Neovim `pack/*/start` directory | Highlighting, indentation, comments; Neovim tree-sitter highlights and folds, `freak-lsp` startup, bundled Python LSP server |
+| `freak-zed-<version>.zip` | Extract, then Zed: **Install Dev Extension** on `freak-zed` | FREAK and Koma highlighting and outline, FREAK snippets, brackets and indentation |
+| `freak-litexl-<version>.zip` | Extract into Lite XL's `plugins` directory | FREAK and Koma highlighting, Markdown fences, comments, bundled Python LSP server for the `lsp` plugin |
+| `freak-vim-<version>.zip` | Extract into a Vim or Neovim `pack/*/start` directory | FREAK and Koma highlighting, Markdown fences and comments, FREAK indentation, Neovim Tree-sitter and LSP integration |
 
 See the [VS Code](vscode/freak-lang/README.md), [Zed](zed/freak-lang/README.md),
 [Lite XL](litexl/README.md) and [Vim/Neovim](vim/README.md) installation guides. Packages include licenses

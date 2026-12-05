@@ -1,6 +1,7 @@
--- mod-version:3
+-- mod-version:3 priority:110
 -- FREAK language support for Lite XL: syntax highlighting, and the bundled
 -- language server when the lite-xl-lsp plugin is installed.
+-- Load after the stock Markdown syntax so fences are registered before drawing.
 local core = require "core"
 local common = require "core.common"
 local config = require "core.config"
@@ -46,7 +47,7 @@ add("literal", [[
   nobody some ok err self
 ]])
 
-syntax.add {
+local freak = {
   name = "FREAK",
   files = { "%.fk$" },
   comment = "--",
@@ -80,6 +81,65 @@ syntax.add {
   },
   symbols = symbols,
 }
+syntax.add(freak)
+
+-- Koma uses FREAK inside {holes} and cue/code blocks. A nested brace pushes
+-- another copy of the same syntax, so an inner block closes independently.
+local expression = { symbols = common.merge({}, symbols), patterns = {} }
+expression.symbols.stir = "keyword"
+expression.symbols.words = "keyword2"
+expression.patterns[1] = { pattern = { "{", "}", "\\" }, type = "operator", syntax = expression }
+for _, pattern in ipairs(freak.patterns) do table.insert(expression.patterns, pattern) end
+
+local escape = { pattern = "\\[{}]", type = "literal" }
+local hole = { pattern = { "{!?", "}", "\\" }, type = "operator", syntax = expression }
+local tag = { symbols = {}, patterns = {
+  { pattern = "[@?][%a_][%w_:-]*", type = "keyword" },
+  { pattern = "[%a_][%w_:-]*", type = "keyword2" },
+} }
+for _, quote in ipairs { '"', "'" } do
+  table.insert(tag.patterns, {
+    pattern = { quote, quote, "\\" }, type = "string",
+    syntax = { symbols = {}, patterns = { escape, hole, { pattern = '[^' .. quote .. '{\\]+', type = "string" } } },
+  })
+end
+
+local koma = {
+  name = "Koma",
+  files = { "%.koma$" },
+  comment = "@--",
+  symbols = {},
+  patterns = {
+    { pattern = "^%s*@%-%-.*", type = "comment" },
+    { pattern = { "<!%-%-", "%-%->" }, type = "comment" },
+    { pattern = { "^%s*@cue%s+[%a_][%w_]*%s*{", "}" }, type = "keyword", syntax = expression },
+    { pattern = { "^%s*@code%s*{", "}" }, type = "keyword", syntax = expression },
+    { pattern = { "^%s*@code%s+", "\n" }, type = "keyword", syntax = expression },
+    { pattern = "^%s*@koma%s+()[%a_][%w_]*", type = { "keyword", "function" } },
+    { pattern = "^%s*@[%a_][%w_]*", type = "keyword" },
+    { pattern = { "</?[%a][%w_:-]*", "/?>" }, type = "function", syntax = tag },
+    escape, hole,
+  },
+}
+syntax.add(koma)
+
+-- The stock Markdown plugin keeps an ordered table of fence patterns.
+-- Add our aliases ahead of its generic fence without loading a disabled plugin.
+local function add_markdown_fences()
+  local markdown = syntax.get("README.md")
+  if markdown.name ~= "Markdown" or not markdown.patterns then return end
+  for _, marker in ipairs { "`", "~" } do
+    local fence = marker:rep(3)
+    for _, language in ipairs { { "freak|fk", freak }, { "koma", koma } } do
+      table.insert(markdown.patterns, 1, {
+        regex = { [[^\h*]] .. fence .. [[+\h*(?i:]] .. language[1] .. [[)(?=\s|$)]],
+                  [[^\h*]] .. fence .. [[+\h*(?:\r?\n)?$]] },
+        type = "string", syntax = language[2],
+      })
+    end
+  end
+end
+add_markdown_fences()
 
 -- The server sits beside this file in the installed plugin directory.
 local function find_server()

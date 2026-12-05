@@ -25,6 +25,7 @@ VIM_FILES = [
     "README.md", "ftdetect/freak.vim", "ftplugin/freak.vim", "indent/freak.vim",
     "syntax/freak.vim", "plugin/freak.lua", "lua/freak/init.lua",
     "queries/freak/highlights.scm", "queries/freak/folds.scm",
+    "ftplugin/koma.vim", "syntax/koma.vim", "plugin/freak_markdown.vim",
 ]
 
 
@@ -95,6 +96,8 @@ def package(output: Path, version: str) -> list[Path]:
             "languages/freak/config.toml", "languages/freak/highlights.scm",
             "languages/freak/brackets.scm", "languages/freak/indents.scm",
             "languages/freak/outline.scm",
+            "languages/koma/config.toml", "languages/koma/highlights.scm",
+            "languages/koma/injections.scm", "languages/koma/outline.scm",
             "Cargo.toml", "src/lib.rs",
         ])
         shutil.copyfile(ROOT / "LICENSE", zed / "LICENSE")
