@@ -23,9 +23,11 @@ def verify(artifacts: Path, version: str) -> None:
         identity = xml.find("{*}Metadata/{*}Identity")
         assert identity is not None and identity.attrib["Version"] == version
         assert identity.attrib["Publisher"] == manifest["publisher"]
-        for item in manifest["contributes"]["languages"]:
-            assert ".fk" in item["extensions"]
-            for filename in [item["configuration"], *item["icon"].values()]:
+        languages = {item["id"]: item for item in manifest["contributes"]["languages"]}
+        assert ".fk" in languages["freak"]["extensions"]
+        assert ".koma" in languages["koma"]["extensions"]
+        for item in languages.values():
+            for filename in [item["configuration"], *item.get("icon", {}).values()]:
                 assert "extension/" + filename.removeprefix("./") in names
         declared = {item["command"] for item in manifest["contributes"]["commands"]}
         client = archive.read("extension/extension.js").decode()
