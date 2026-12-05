@@ -2,7 +2,7 @@ const vscode = require('vscode');
 const path = require('path');
 const fs = require('fs');
 const { execFile, execSync, spawn } = require('child_process');
-const { LanguageClient, TransportKind } = require('vscode-languageclient/node');
+const { CloseAction, LanguageClient, TransportKind } = require('vscode-languageclient/node');
 const { nativeServers } = require('./toolchain');
 
 let client = null;
@@ -315,10 +315,18 @@ async function startServer(context) {
 // Resolves true once the client is running. With `quiet`, a failure is only
 // logged so the caller can try another server.
 async function launchClient(serverOptions, config, quiet = false) {
+    let canRestart = false;
+    let defaultErrors;
     const clientOptions = {
         documentSelector: [{ scheme: 'file', language: 'freak' }],
         outputChannel: outputChannel,
-        ...(quiet && { initializationFailedHandler: () => false }),
+        ...(quiet && {
+            initializationFailedHandler: () => false,
+            errorHandler: {
+                error: (...args) => defaultErrors.error(...args),
+                closed: () => canRestart ? defaultErrors.closed() : { action: CloseAction.DoNotRestart, handled: true },
+            },
+        }),
         initializationOptions: {
             compilerPath: compilerPath(),
             compilerDiagnostics: config.get('diagnostics.compiler', true),
@@ -329,6 +337,7 @@ async function launchClient(serverOptions, config, quiet = false) {
 
     let child;
     const stopProcess = () => {
+        canRestart = false;
         if (!child || child.exitCode !== null || child.signalCode !== null) return;
         child.stdin.destroy();
         child.kill('SIGKILL');
@@ -342,6 +351,7 @@ async function launchClient(serverOptions, config, quiet = false) {
         spawned.once('spawn', () => resolve(spawned));
     }) : serverOptions;
     const candidate = new LanguageClient('freak-lsp', 'FREAK Language Server', transport, clientOptions);
+    if (quiet) defaultErrors = candidate.createDefaultErrorHandler();
     client = { candidate, stopProcess };
 
     let timeout;
@@ -351,6 +361,7 @@ async function launchClient(serverOptions, config, quiet = false) {
             timeout = setTimeout(() => reject(new Error('native LSP initialization timed out')),
                 NATIVE_INITIALIZE_TIMEOUT_MS);
         })]) : starting);
+        canRestart = true;
         outputChannel.appendLine('FREAK LSP started');
         return true;
     } catch (err) {
