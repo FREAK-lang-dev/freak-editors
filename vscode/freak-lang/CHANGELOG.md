@@ -1,13 +1,17 @@
 # Changelog
 
-## Unreleased
+## [0.15.3] - 2026-12-05
 
 - Discover the compiler's bundled language server and check its version before
   starting it. Keep standalone native servers and the Python fallback.
 - Choose shipping V3.5 or Maverick preview completions in VS Code when the
   native server supports language modes.
 - Search the Hangar registry and show the dependency tree from the Command
-  Palette. Test Project selects the enclosing Hangar project in nested folders.
+  Palette. Test Project selects the active workspace folder or its enclosing
+  Hangar project.
+- Align snippets and Python completions with shipping FREAK syntax.
+- Highlight native extern blocks, Kamishibai `.koma` files and FREAK code
+  fences in Markdown.
 
 ## [0.15.2] - 2026-11-20
 

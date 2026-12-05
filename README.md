@@ -3,7 +3,8 @@
 Editor integrations and release packaging for the [FREAK language](https://github.com/FREAK-lang-dev/Freak-lang).
 This repository owns the VS Code, Zed, Lite XL and Vim/Neovim plugins, their snippets and
 queries, the lightweight Python LSP, and the tooling that produces release
-downloads. The current release, 0.15.2, works with FREAK 0.15.1.
+downloads. Editor release 0.15.3 supports the FREAK 0.16.1 toolchain and keeps
+the Python language server available for earlier installations.
 
 | Download | Install | Included support |
 |---|---|---|
@@ -48,7 +49,7 @@ python -u tests/editor_grammars.py --remote
 python -u tests/vim_highlighting.py --treesitter   # needs vim, nvim and a C compiler
 python -u tools/package_editors.py --output dist/editors
 python -u tests/editor_packages.py --artifacts dist/editors
-python -u tests/lsp_stdio.py dist/editors/freak-vscode-0.15.2.vsix
+python -u tests/lsp_stdio.py dist/editors/freak-vscode-0.15.3.vsix
 ```
 
 Prefer a Python virtual environment. The packager installs locked VS Code runtime
@@ -60,7 +61,7 @@ copies under `vscode/freak-lang` remain for direct extension development.
 
 `VERSION` controls standalone editor releases. When a push to `main` carries a
 `VERSION` that has no `v<version>` tag yet, the release workflow builds, tests,
-checksums, and publishes all three downloads and creates the tag at that commit;
+checksums, and publishes all four downloads and creates the tag at that commit;
 merging a pull request that bumps `VERSION` is therefore what releases. Pushing
 a matching `v<version>` tag by hand does the same for the tagged commit. A
 version that already has a release is never rebuilt. No tag or release is
