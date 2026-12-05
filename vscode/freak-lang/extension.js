@@ -123,9 +123,9 @@ async function runOnFile(verb, uri) {
 
 // ---- Hangar ----
 
-// The nearest hangar.toml above the active file, else in the first workspace
-// folder that has one.
-function hangarProject() {
+// The nearest hangar.toml above the active file, with an optional fallback
+// to the first workspace folder that has one.
+function hangarProject(allowOtherFolders = true) {
     const editor = vscode.window.activeTextEditor;
     const folders = vscode.workspace.workspaceFolders || [];
     if (editor && editor.document.uri.scheme === 'file') {
@@ -138,6 +138,7 @@ function hangarProject() {
             if (dir === stop || parent === dir) break;
             dir = parent;
         }
+        if (folder && !allowOtherFolders) return null;
     }
     for (const folder of folders) {
         if (fs.existsSync(path.join(folder.uri.fsPath, 'hangar.toml'))) {
@@ -193,7 +194,7 @@ async function runHangar(args) {
 }
 
 async function testProject() {
-    const project = hangarProject();
+    const project = hangarProject(false);
     if (project) {
         if (await vscode.workspace.saveAll(false)) {
             await runCompiler('test', ['test'], project.dir, project.folder);
