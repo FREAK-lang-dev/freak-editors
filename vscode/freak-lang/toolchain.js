@@ -9,9 +9,10 @@ function probe(command, args) {
     return new Promise(resolve => {
         const child = execFile(command, args, {
             timeout: VERSION_PROBE_TIMEOUT_MS,
+            killSignal: 'SIGKILL',
             windowsHide: true,
             env: { ...process.env, NO_COLOR: '1' },
-        }, (error, stdout) => resolve(error ? '' : stdout.trim()));
+        }, (error, stdout) => resolve(error?.killed ? null : error ? '' : stdout.trim()));
         // A legacy freak-lsp treats --version as stdio mode. Closing stdin
         // lets it exit immediately, leaving discovery free to try it normally.
         child.stdin?.end();
@@ -57,13 +58,13 @@ async function* nativeServers(compiler, log) {
         probe(compilerFile, ['version']),
         probe(compilerFile, ['lsp', '--version']),
     ]);
-    const expected = compilerVersion(compilerOutput);
+    const expected = compilerVersion(compilerOutput || '');
     const accepts = (command, version) => {
         if (!expected || expected === version) return true;
         log(`Skipping ${command}: freak-lsp ${version} does not match FREAK ${expected}.`);
         return false;
     };
-    const bundled = serverVersion(bundledOutput);
+    const bundled = serverVersion(bundledOutput || '');
     if (bundled && accepts(`${compilerFile} lsp`, bundled)) {
         yield { command: compilerFile, args: ['lsp'] };
     }
@@ -71,7 +72,12 @@ async function* nativeServers(compiler, log) {
     if (path.isAbsolute(compilerFile)) dirs.unshift(path.dirname(compilerFile));
     for (const command of new Set(pathCandidates('freak-lsp', dirs))) {
         if (!executable(command)) continue;
-        const version = serverVersion(await probe(command, ['--version']));
+        const output = await probe(command, ['--version']);
+        if (output === null) {
+            log(`Skipping ${command}: the freak-lsp version probe timed out.`);
+            continue;
+        }
+        const version = serverVersion(output);
         // Older standalone builds identify themselves only during LSP startup.
         // Keep accepting them for users who already installed one separately.
         if (!version) log(`Trying ${command} without a release version. Use the bundled server for version checks.`);
