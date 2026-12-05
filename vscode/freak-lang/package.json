@@ -46,6 +46,17 @@
           "light": "./icons/freak-file.svg",
           "dark": "./icons/freak-file.svg"
         }
+      },
+      {
+        "id": "koma",
+        "aliases": [
+          "Kamishibai",
+          "Koma"
+        ],
+        "extensions": [
+          ".koma"
+        ],
+        "configuration": "./koma-language-configuration.json"
       }
     ],
     "grammars": [
@@ -53,6 +64,27 @@
         "language": "freak",
         "scopeName": "source.freak",
         "path": "./syntaxes/freak.tmLanguage.json"
+      },
+      {
+        "language": "koma",
+        "scopeName": "text.html.koma",
+        "path": "./syntaxes/koma.tmLanguage.json",
+        "embeddedLanguages": {
+          "meta.embedded.block.freak": "freak",
+          "meta.embedded.inline.freak": "freak"
+        }
+      },
+      {
+        "scopeName": "markdown.freak.codeblock",
+        "path": "./syntaxes/markdown-freak.tmLanguage.json",
+        "injectTo": [
+          "text.html.markdown"
+        ],
+        "embeddedLanguages": {
+          "meta.embedded.block.freak": "freak",
+          "meta.embedded.block.koma": "koma",
+          "meta.embedded.inline.freak": "freak"
+        }
       }
     ],
     "snippets": [

@@ -64,7 +64,9 @@ def package(output: Path, version: str) -> list[Path]:
         copy_files(ROOT / "vscode/freak-lang", vscode, [
             "package.json", "package-lock.json", ".vscodeignore", "README.md",
             "extension.js", "toolchain.js", "language-configuration.json",
-            "syntaxes/freak.tmLanguage.json", "icons/freak-file.svg",
+            "syntaxes/freak.tmLanguage.json", "syntaxes/koma.tmLanguage.json",
+            "syntaxes/markdown-freak.tmLanguage.json", "koma-language-configuration.json",
+            "icons/freak-file.svg",
             "snippets/freak.json",
         ])
         shutil.copyfile(ROOT / "LICENSE", vscode / "LICENSE")
