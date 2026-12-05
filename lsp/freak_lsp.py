@@ -223,7 +223,7 @@ SNIPPETS = {
     "alias": ("alias ${1:Name} = ${0:Type}", "Compile-time type alias"),
     "if": ("if ${1:condition} {\n\t$0\n}", "If statement"),
     "ifelse": ("if ${1:condition} {\n\t$2\n} else {\n\t$0\n}", "If/else statement"),
-    "when": ("when ${1:value} {\n\t${2:pattern} -> ${3:body}\n\t_ -> ${0:body}\n}", "Pattern matching"),
+    "when": ("when ${1:value} {\n\t${2:pattern} -> { ${3:body} }\n\t_ -> { $0 }\n}", "Pattern matching"),
     "repeat": ("repeat ${1:n} times {\n\t$0\n}", "Counted loop"),
     "repeatuntil": ("repeat until ${1:condition} {\n\t$0\n}", "Repeat-until loop"),
     "foreach": ("for each ${1:item} in ${2:collection} {\n\t$0\n}", "Iterator loop"),
@@ -234,18 +234,18 @@ SNIPPETS = {
     "repeatwhile": ("repeat while ${1:condition} {\n\t$0\n}", "Repeat-while loop"),
     "timeswith": ("repeat ${1:n} times with ${2:i} {\n\t$0\n}", "Counted loop with a counter"),
     "grounded": ("grounded pilot ${1:name} = ${0:value}", "Immutable variable"),
-    "readchecked": ("pilot ${1:r} = fs::read_checked(${2:path})\ncheck result ${1:r} {\n\tok(${3:text}) -> { $0 }\n\terr(${4:e}) -> { say \"could not read: \" + ${4:e} }\n}", "Read a file, telling a missing one from an empty one"),
+    "readchecked": ("check result fs::read_checked(${1:path}) {\n\tok(${2:text}) -> { $0 }\n\terr(${3:e}) -> { say \"could not read: \" + ${3:e} }\n}", "V3.5 checked read inside a task"),
     "pilot": ("pilot ${1:name} = ${0:value}", "Variable declaration"),
     "fixed": ("fixed pilot ${1:name} = ${0:value}", "Immutable variable"),
     "eventually": ("eventually {\n\t$0\n}", "Deferred execution"),
-    "test": ("test \"${1:description}\" {\n\texpect ${2:actual} to be ${0:expected}\n}", "Test block"),
+    "test": ("task main() -> int {\n\tif ${1:condition} { give back 0 }\n\tsay \"${2:Test failed}\"\n\tgive back 1\n}", "V3.5 project test entry point"),
     "expect": ("expect ${1:actual} to be ${0:expected}", "Test equality assertion"),
     "say": ("say \"${1:message}\"", "Print statement"),
     "main": ("@protagonist\ntask main() {\n\t$0\n}", "Main entry point"),
     "route": ("route ${1:Name} {\n\t${2:Variant1},\n\t${0:Variant2}\n}", "Tagged union"),
     "doctrine": ("doctrine ${1:Name} {\n\ttask ${2:method}(self${3:, params}) -> ${0:type}\n}", "Trait declaration"),
     "trustme": ("trust me \"${1:reason}\" on my honor as ${2|cadet,pilot,ace,commander,humanity|} {\n\t$0\n}", "Unsafe block"),
-    "use": ("use ${1:std}::${0:module}", "Import module"),
+    "use": ("use std::${1:math}", "Import a standard module"),
     "check_maybe": ("check ${1:value} {\n\tgot ${2:x} -> ${3:body}\n\tnobody -> ${0:body}\n}", "Check maybe value"),
     "check_result": ("check result ${1:value} {\n\tok(${2:x}) -> ${3:body}\n\terr(${4:e}) -> ${0:body}\n}", "Check result value"),
     "check_route": ("check route ${1:value} {\n\tTrueRoute -> ${2:body}\n\t_ -> ${0:body}\n}", "Check route outcome"),
@@ -255,11 +255,26 @@ SNIPPETS = {
     "isekai": ("isekai {\n\t$0\n} bringing back {\n\t${1:exports}\n}", "Isolated scope with exports"),
     "foreshadow": ("foreshadow pilot ${1:name} = ${0:value}", "Narrative promise (must pay off)"),
     "payoff": ("payoff ${0:name}", "Resolve a foreshadowed variable"),
-    "extern": ("extern [${1:C}] {\n\ttask ${2:name}(${3:params}) -> ${0:type}\n}", "External FFI block"),
+    "extern": ("extern task ${1:name}(${2:params}) -> ${3:type}", "External function declaration"),
 }
 
 # Annotations the diagnostics pass understands (kept in sync with ANNOTATIONS).
 KNOWN_ANNOTATIONS = frozenset(a[1:] for a, _ in ANNOTATIONS) | {"test", "tool"}
+
+# The fallback advertises a conservative set of shipping V3.5 forms. The
+# reference tables above also serve hover and recognize broader language syntax.
+SHIPPING_KEYWORDS = frozenset("""
+pilot|fixed pilot|grounded pilot|grounded|task|shape|impl|launch|extern|use|if|else|when|repeat|
+repeat while|while|times|with|step|until|sessions|max|training arc|for each|
+for|each|in|give back|break|continue|check result|say|eventually|some|nobody
+""".replace("\n", "").split("|"))
+SHIPPING_TYPES = frozenset("int num bool word void List maybe".split())
+SHIPPING_MODULES = frozenset("std::math std::string std::convert std::algorithm std::json std::http".split())
+SHIPPING_SNIPPETS = frozenset("""
+task shape impl if ifelse when repeat repeatuntil foreach forrange forstep for
+while repeatwhile timeswith grounded readchecked pilot fixed eventually test say
+main use training extern
+""".split())
 
 # ============================================================
 #  Document analysis — scan file for symbols
@@ -461,13 +476,15 @@ def completion(params: lsp.CompletionParams) -> lsp.CompletionList:
         return lsp.CompletionList(is_incomplete=False, items=[])
 
     line = lines[line_idx]
-    prefix = line[:col]
+    prefix = line[:_utf16_to_index(line, col)]
 
     items = []
 
     # After @, suggest annotations
-    if '@' in prefix and not prefix.strip().startswith('--'):
+    if re.fullmatch(r"\s*@\w*", prefix):
         for ann, desc in ANNOTATIONS:
+            if ann != "@protagonist":
+                continue
             items.append(lsp.CompletionItem(
                 label=ann,
                 kind=lsp.CompletionItemKind.Keyword,
@@ -476,39 +493,38 @@ def completion(params: lsp.CompletionParams) -> lsp.CompletionList:
             ))
         return lsp.CompletionList(is_incomplete=False, items=items)
 
-    # After "use ", suggest std modules
-    if re.search(r'\buse\s+$', prefix):
-        for mod, desc in STD_MODULES:
+    # Only advertise std modules known to ship with the fallback's baseline.
+    imported = re.fullmatch(r'\s*use\s+(std::)?(\w*)', prefix)
+    if imported:
+        qualified = imported.group(1) is None
+        fragment = imported.group(2)
+        for mod, _ in STD_MODULES:
+            label = mod if qualified else mod.removeprefix("std::")
+            if mod not in SHIPPING_MODULES or not label.startswith(fragment):
+                continue
             items.append(lsp.CompletionItem(
-                label=mod,
+                label=label,
                 kind=lsp.CompletionItemKind.Module,
-                detail=desc,
-                insert_text=mod,
+                detail=f"Standard module {mod}",
+                insert_text=label,
             ))
         return lsp.CompletionList(is_incomplete=False, items=items)
 
-    # After "::", suggest module members or type methods
-    if prefix.rstrip().endswith('::'):
-        return lsp.CompletionList(is_incomplete=False, items=_scope_completions(prefix, uri))
+    if re.search(r'::\w*$', prefix):
+        return lsp.CompletionList(is_incomplete=False, items=[])
 
-    # After ".", suggest fields/methods
-    if '.' in prefix:
-        last_dot = prefix.rfind('.')
-        before_dot = prefix[:last_dot].strip().split()
-        if before_dot:
-            obj = before_dot[-1]
-            items.extend(_field_completions(obj, uri))
-            # Also suggest mood literals
-            for mood in ['chill', 'focused', 'hype', 'mono_no_aware', 'muv_luv']:
-                items.append(lsp.CompletionItem(
-                    label=f".{mood}",
-                    kind=lsp.CompletionItemKind.EnumMember,
-                    detail=f"mood.{mood}",
-                    insert_text=mood,
-                ))
+    # A fallback shape field can be grounded in a local type annotation.
+    member = re.search(r'\b([A-Za-z_]\w*)\s*\.(\w*)$', prefix)
+    if member:
+        fields = _field_completions(member.group(1), uri)
+        return lsp.CompletionList(is_incomplete=False, items=[
+            field for field in fields if field.label.startswith(member.group(2))
+        ])
 
     # Snippets
     for name, (body, desc) in SNIPPETS.items():
+        if name not in SHIPPING_SNIPPETS:
+            continue
         items.append(lsp.CompletionItem(
             label=name,
             kind=lsp.CompletionItemKind.Snippet,
@@ -519,6 +535,8 @@ def completion(params: lsp.CompletionParams) -> lsp.CompletionList:
 
     # Keywords
     for kw, desc, kind in KEYWORDS:
+        if kw not in SHIPPING_KEYWORDS:
+            continue
         ck = lsp.CompletionItemKind.Keyword
         if kind == "function":
             ck = lsp.CompletionItemKind.Function
@@ -530,6 +548,8 @@ def completion(params: lsp.CompletionParams) -> lsp.CompletionList:
 
     # Types
     for ty, desc in TYPES:
+        if ty not in SHIPPING_TYPES:
+            continue
         items.append(lsp.CompletionItem(
             label=ty,
             kind=lsp.CompletionItemKind.TypeParameter,
@@ -538,6 +558,8 @@ def completion(params: lsp.CompletionParams) -> lsp.CompletionList:
 
     # Built-in functions
     for name, desc, sig in BUILTINS:
+        if name not in {"ask", "panic"}:
+            continue
         items.append(lsp.CompletionItem(
             label=name,
             kind=lsp.CompletionItemKind.Function,
@@ -601,51 +623,6 @@ def _completion_fragment(prefix: str) -> str:
     return "".join(reversed(run)).lstrip().lower()
 
 
-def _scope_completions(prefix: str, uri: str) -> list[lsp.CompletionItem]:
-    """Completions after :: (e.g., Color::, std::math::)."""
-    items = []
-    stripped = prefix.rstrip().rstrip(':').rstrip(':')
-    scope = stripped.split()[-1] if stripped.split() else ""
-
-    syms = doc_symbols.get(uri)
-    if syms:
-        # If scope matches a shape name, suggest its constructor / static methods
-        for name, line, fields in syms.shapes:
-            if name == scope:
-                items.append(lsp.CompletionItem(
-                    label="new",
-                    kind=lsp.CompletionItemKind.Constructor,
-                    detail=f"{name}::new()",
-                ))
-                # Suggest field names for struct literal
-                for fname, ftype in fields:
-                    items.append(lsp.CompletionItem(
-                        label=fname,
-                        kind=lsp.CompletionItemKind.Field,
-                        detail=f"{fname}: {ftype}",
-                    ))
-        # Static methods from impl blocks
-        for tname, params, ret, line in syms.tasks:
-            # Heuristic: if task doesn't take self, it might be a static method
-            if not params.startswith('self'):
-                items.append(lsp.CompletionItem(
-                    label=tname,
-                    kind=lsp.CompletionItemKind.Method,
-                    detail=f"{scope}::{tname}({params}) -> {ret}",
-                ))
-
-    # Named color constructors
-    if scope == "Color":
-        for color in ["rgb", "rgba", "red", "green", "blue", "white", "black", "transparent"]:
-            items.append(lsp.CompletionItem(
-                label=color,
-                kind=lsp.CompletionItemKind.Function,
-                detail=f"Color::{color}()",
-            ))
-
-    return items
-
-
 def _field_completions(obj_name: str, uri: str) -> list[lsp.CompletionItem]:
     """Completions after . (field access / method call)."""
     items = []
@@ -670,15 +647,6 @@ def _field_completions(obj_name: str, uri: str) -> list[lsp.CompletionItem]:
                         kind=lsp.CompletionItemKind.Field,
                         detail=f"{ftype}",
                     ))
-
-    # Common methods on built-in types
-    for bname, bdesc, bsig in BUILTINS:
-        items.append(lsp.CompletionItem(
-            label=bname,
-            kind=lsp.CompletionItemKind.Method,
-            detail=bsig,
-            documentation=bdesc,
-        ))
 
     return items
 
