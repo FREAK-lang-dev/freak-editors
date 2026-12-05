@@ -8,6 +8,10 @@
   "launch" @context
   name: (identifier) @name) @item
 
+(extern_member
+  "task" @context
+  name: (identifier) @name) @item
+
 (shape_declaration
   "shape" @context
   name: (type_identifier) @name) @item

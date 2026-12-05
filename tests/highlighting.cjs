@@ -54,6 +54,9 @@ const oniguruma = require('vscode-oniguruma');
     ['say "\\q"', '\\q', 'invalid.illegal.unknown-escape.freak'],
     ['pilot step = 2', 'step', 'variable.other.freak'],
     ['@side_character', 'side_character', 'storage.type.annotation.freak'],
+    ['extern [C, link="math", if target_arch = "x86_64"] {', 'C', 'storage.type.abi.freak'],
+    ['extern [C, link="math", if target_arch = "x86_64"] {', 'target_arch', 'entity.other.attribute-name.freak'],
+    ['pilot link = 1', 'link', 'variable.other.freak'],
   ];
   for (const [line, text, scope] of cases) {
     const offset = line.indexOf(text);

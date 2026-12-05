@@ -33,6 +33,7 @@ module.exports = grammar({
         $.route_declaration,
         $.use_import,
         $.extern_declaration,
+        $.extern_block,
         $.annotation,
         $.if_statement,
         $.when_statement,
@@ -145,6 +146,32 @@ module.exports = grammar({
       seq("extern", "task", field("name", $.identifier),
         "(", optional($.parameter_list), ")",
         optional(seq("->", field("return_type", $._type)))),
+
+    extern_block: ($) =>
+      seq("extern", "[", optional(seq(commaSep1($.extern_option), optional(","))), "]",
+        "{", repeat(choice($.extern_member, ";")), "}"),
+
+    extern_option: ($) => choice(
+      field("abi", choice("C", "cdecl", "system", "win64", "sysv64")),
+      seq(field("key", choice("link", "load")), "=", field("value", $.string)),
+      seq("if", field("key", choice("target_os", "target_arch")), "=", field("value", $.string)),
+    ),
+
+    extern_member: ($) =>
+      seq(repeat($.extern_attribute), "task", field("name", $.identifier),
+        "(", optional(seq(commaSep1($.extern_parameter), optional(","))), ")",
+        optional(seq("->", field("return_type", $.extern_type)))),
+
+    extern_attribute: ($) =>
+      seq("@", choice(seq(field("name", "link_name"), "(", $.string, ")"),
+        field("name", "allow_unwinder"))),
+
+    extern_parameter: ($) =>
+      seq(field("name", $.identifier), ":", field("type", $.extern_type)),
+
+    extern_type: ($) =>
+      seq(repeat(seq("*", optional(choice("const", "mut")))),
+        choice($.primitive_type, $.identifier)),
 
     // ---- Control flow ----
     if_statement: ($) =>

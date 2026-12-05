@@ -124,6 +124,19 @@
 (launch_declaration
   name: (identifier) @function)
 
+(extern_declaration
+  name: (identifier) @function)
+(extern_member
+  name: (identifier) @function)
+(extern_parameter
+  name: (identifier) @variable.parameter)
+(extern_type (identifier) @type)
+(extern_option abi: _ @type.builtin)
+(extern_option key: _ @property)
+(extern_attribute
+  "@" @attribute
+  name: _ @attribute)
+
 (call_expression
   function: (identifier) @function.call)
 (call_expression

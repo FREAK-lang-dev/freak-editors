@@ -4,6 +4,7 @@
   "scopeName": "source.freak",
   "patterns": [
     { "include": "#comments" },
+    { "include": "#extern-header" },
     { "include": "#annotations" },
     { "include": "#strings" },
     { "include": "#numbers" },
@@ -17,6 +18,23 @@
     { "include": "#functions" }
   ],
   "repository": {
+    "extern-header": {
+      "begin": "\\b(extern)\\s*(\\[)",
+      "beginCaptures": {
+        "1": { "name": "keyword.declaration.freak" },
+        "2": { "name": "punctuation.section.brackets.begin.freak" }
+      },
+      "end": "\\]",
+      "endCaptures": { "0": { "name": "punctuation.section.brackets.end.freak" } },
+      "patterns": [
+        { "include": "#comments" },
+        { "include": "#strings" },
+        { "include": "#operators" },
+        { "match": "\\b(C|cdecl|system|win64|sysv64)\\b", "name": "storage.type.abi.freak" },
+        { "match": "\\b(link|load|target_os|target_arch)\\b", "name": "entity.other.attribute-name.freak" },
+        { "match": "\\bif\\b", "name": "keyword.control.freak" }
+      ]
+    },
     "comments": {
       "patterns": [
         {
