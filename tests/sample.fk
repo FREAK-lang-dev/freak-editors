@@ -1,4 +1,7 @@
 -- Highlighting fixture: keywords in comments stay comments.
+--! Module docs for the sample.
+---- banner stays a plain comment
+--- Documents the shape below.
 shape Point {
     x: num
 }

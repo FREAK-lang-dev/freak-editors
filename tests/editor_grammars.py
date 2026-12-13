@@ -42,7 +42,10 @@ def main() -> None:
                        ("keyword.control", "while"), ("keyword.control", "with"),
                        ("keyword.control", "step"), ("keyword", "grounded"),
                        ("operator", "..="), ("punctuation.delimiter", ";"),
-                       ("constant.builtin", "TRUE"), ("string.escape", "\\{")],
+                       ("constant.builtin", "TRUE"), ("string.escape", "\\{"),
+                       ("comment.doc", "--! Module docs for the sample."),
+                       ("comment.doc", "--- Documents the shape below."),
+                       ("comment", "---- banner stays a plain comment")],
         "outline": [("name", "greet"), ("name", "Point"), ("name", "loops")],
         "brackets": [("open", "{"), ("close", "}")],
         "indents": [("start", "{"), ("end", "}")],
@@ -58,6 +61,9 @@ def main() -> None:
             ranges = re.findall(r"capture: (?:\d+ - )?indent, start: \((\d+), \d+\), end: \((\d+), \d+\)", result)
             assert len(ranges) >= 4, result
             assert all(int(end) > int(start) for start, end in ranges), result
+    doc_lines = run("query", str(LANGUAGE / "highlights.scm"), str(SAMPLE)).splitlines()
+    assert not any(" - comment.doc," in line and "text: `----" in line for line in doc_lines), doc_lines
+    assert not any(" - comment," in line and "text: `--- " in line for line in doc_lines), doc_lines
     highlights = run("query", str(LANGUAGE / "highlights.scm"), str(EXTERN))
     for capture, token in (("type.builtin", "C"), ("property", "target_arch"),
                            ("attribute", "link_name"), ("function", "root")):
