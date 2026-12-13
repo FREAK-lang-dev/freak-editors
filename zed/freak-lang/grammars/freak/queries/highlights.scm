@@ -5,7 +5,12 @@
 ;  Comments
 ; ============================================================
 
-(comment) @comment
+; `---` documents the item below and `--!` the module (bible 13.1).
+; `----` and longer stay ordinary comments.
+((comment) @comment
+  (#not-match? @comment "^(---([^-]|$)|--!)"))
+((comment) @comment.doc
+  (#match? @comment.doc "^(---([^-]|$)|--!)"))
 
 ; ============================================================
 ;  Strings and interpolation
