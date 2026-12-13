@@ -7,7 +7,7 @@ local M = {}
 -- with zed/freak-lang/extension.toml; tests/vim_highlighting.py checks it.
 M.grammar = {
   url = "https://github.com/FREAK-lang-dev/tree-sitter-freak",
-  revision = "04f063b91d653120f3ee9b2158d99c7a6ca30a6d",
+  revision = "d5b4e53960bae65302ebe4191805d82119316910",
 }
 
 local defaults = {
