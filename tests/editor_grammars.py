@@ -53,7 +53,10 @@ def main() -> None:
     for name, captures in expected.items():
         result = run("query", str(LANGUAGE / f"{name}.scm"), str(SAMPLE))
         for capture, text in captures:
-            assert any(f" - {capture}," in line and f"text: `{text}`" in line
+            # A comment capture may end with the line break (Windows CRLF
+            # checkouts), which pushes the closing backtick to the next line.
+            closer = "" if capture.startswith("comment") else "`"
+            assert any(f" - {capture}," in line and f"text: `{text}{closer}" in line
                        for line in result.splitlines()), (name, capture, text, result)
         if name == "indents":
             # Zed discards single-line @indent captures. The captured range
