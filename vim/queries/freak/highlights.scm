@@ -5,7 +5,18 @@
 (identifier) @variable
 
 ; Comments
-(comment) @comment @spell
+; `---` documents the item below and `--!` the module (bible 13.1);
+; `----` and longer stay ordinary comments.
+((comment) @comment @spell
+  (#not-lua-match? @comment "^%-%-%-[^-]")
+  (#not-lua-match? @comment "^%-%-%-$")
+  (#not-lua-match? @comment "^%-%-!"))
+((comment) @comment.documentation @spell
+  (#lua-match? @comment.documentation "^%-%-%-[^-]"))
+((comment) @comment.documentation @spell
+  (#lua-match? @comment.documentation "^%-%-%-$"))
+((comment) @comment.documentation @spell
+  (#lua-match? @comment.documentation "^%-%-!"))
 
 ; Strings and interpolation
 (string) @string
