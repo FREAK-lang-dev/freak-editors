@@ -38,6 +38,11 @@
     "comments": {
       "patterns": [
         {
+          "comment": "`---` documents the item below and `--!` the module; `----` stays a plain comment.",
+          "name": "comment.line.documentation.freak",
+          "match": "---(?!-).*$|--!.*$"
+        },
+        {
           "name": "comment.line.double-dash.freak",
           "match": "--.*$"
         }
