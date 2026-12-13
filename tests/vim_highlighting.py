@@ -28,6 +28,9 @@ FIXTURES = [SAMPLE, EXTENDED]
 #  token at or after that point, expected value)
 SYNTAX = [
     (SAMPLE, "-- Highlighting", "keywords", "freakComment"),
+    (SAMPLE, "--! Module", "Module", "freakDocComment"),
+    (SAMPLE, "---- banner", "banner", "freakComment"),
+    (SAMPLE, "--- Documents", "Documents", "freakDocComment"),
     (SAMPLE, "shape Point", "shape", "freakStructure"),
     (SAMPLE, "shape Point", "Point", "freakTypeDecl"),
     (SAMPLE, "x: num", "num", "freakType"),
@@ -70,6 +73,9 @@ SYNTAX = [
 
 CAPTURES = [
     (SAMPLE, "-- Highlighting", "keywords", "comment"),
+    (SAMPLE, "--! Module", "Module", "comment.documentation"),
+    (SAMPLE, "---- banner", "banner", "comment"),
+    (SAMPLE, "--- Documents", "Documents", "comment.documentation"),
     (SAMPLE, "shape Point", "shape", "keyword.type"),
     (SAMPLE, "shape Point", "Point", "type.definition"),
     (SAMPLE, "x: num", "x", "variable.member"),
