@@ -35,6 +35,10 @@ const oniguruma = require('vscode-oniguruma');
     ['pilot answer: int = 42', '42', 'constant.numeric.integer.freak'],
     ['task greet(name: word) -> void {', 'greet', 'entity.name.function.freak'],
     ['-- pilot answer = 42', 'pilot', 'comment.line.double-dash.freak'],
+    ['--- Documents the task below.', 'Documents', 'comment.line.documentation.freak'],
+    ['---', '---', 'comment.line.documentation.freak'],
+    ['--! Module docs.', 'Module', 'comment.line.documentation.freak'],
+    ['---- banner', 'banner', 'comment.line.double-dash.freak'],
     ['say "Hello, {name}!"', 'Hello', 'string.quoted.double.freak'],
     ['say "Hello, {name}!"', 'name', 'meta.interpolation.freak'],
     ['pilot ready = hai', 'hai', 'constant.language.boolean.freak'],
@@ -58,6 +62,10 @@ const oniguruma = require('vscode-oniguruma');
     ['extern [C, link="math", if target_arch = "x86_64"] {', 'target_arch', 'entity.other.attribute-name.freak'],
     ['pilot link = 1', 'link', 'variable.other.freak'],
   ];
+  {
+    const token = grammar.tokenizeLine('---- banner').tokens[0];
+    assert(!token.scopes.includes('comment.line.documentation.freak'), `---- is not a doc comment: ${token.scopes}`);
+  }
   for (const [line, text, scope] of cases) {
     const offset = line.indexOf(text);
     const token = grammar.tokenizeLine(line).tokens.find(t => t.startIndex <= offset && t.endIndex > offset);
