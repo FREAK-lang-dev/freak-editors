@@ -75,6 +75,9 @@ syn match freakDelimiter  "[;,:]"
 " Defined after the operators so `--` wins over `-` at the same column.
 syn keyword freakTodo contained TODO FIXME XXX NOTE HACK
 syn match   freakComment "--.*$" contains=freakTodo,@Spell
+" `---` documents the item below and `--!` the module; `----` stays plain.
+syn match   freakDocComment "---\(-\)\@!.*$" contains=freakTodo,@Spell
+syn match   freakDocComment "--!.*$" contains=freakTodo,@Spell
 
 syn cluster freakExpression contains=freakNumber,freakFloat,freakBoolean,
       \freakConstant,freakMood,freakKeyword,freakOperatorWord,freakBuiltin,
@@ -84,6 +87,7 @@ syn cluster freakExpression contains=freakNumber,freakFloat,freakBoolean,
 " ---- Default links ----------------------------------------------------------
 hi def link freakTodo              Todo
 hi def link freakComment           Comment
+hi def link freakDocComment        SpecialComment
 hi def link freakString            String
 hi def link freakChar              Character
 hi def link freakEscape            SpecialChar
