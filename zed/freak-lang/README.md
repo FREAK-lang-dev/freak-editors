@@ -34,7 +34,7 @@ Choose snippets such as `task`, `pilot`, `if`, `times`, `foreach`, `shape`, and
 When `freak-lsp`, the native FREAK language server, is on PATH, Zed starts it
 for `.fk` files: hover, go to definition, outline symbols, completion, and
 `freak check` diagnostics on open and save. Build it in a Freak-lang checkout
-with `python src/compiler/v4/build_lsp.py`. To use a binary that is not on
+with `python src/compiler/v4/tools/build_lsp.py`. To use a binary that is not on
 PATH, or to pass options, add to Zed's settings:
 
 ```json

@@ -88,7 +88,7 @@ cc -O2 -shared -fPIC -Isrc src/parser.c -o ~/.local/share/nvim/site/parser/freak
 ## Neovim: language server
 
 When `freak-lsp` (the native FREAK language server, built in Freak-lang with
-`python src/compiler/v4/build_lsp.py`) is on your `PATH`, `.fk` buffers start
+`python src/compiler/v4/tools/build_lsp.py`) is on your `PATH`, `.fk` buffers start
 it automatically, rooted at the nearest `hangar.toml` or `.git`. It gives
 hover, go to definition, document symbols, completion and `freak check`
 diagnostics.

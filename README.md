@@ -26,7 +26,7 @@ simply absent. It adds
 no type or borrow analysis of its own.
 
 `freak-lsp` is the native language server, written in FREAK on the Maverick
-(V4) compiler in Freak-lang (`python src/compiler/v4/build_lsp.py`). It answers
+(V4) compiler in Freak-lang (`python src/compiler/v4/tools/build_lsp.py`). It answers
 hover, go to definition, document symbols and completion from the compiler's
 own queries, runs `freak check` on open and save, and can add live Maverick
 diagnostics on edits. VS Code tries `freak lsp` from the selected compiler
