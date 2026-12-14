@@ -36,7 +36,7 @@ impl zed::Extension for FreakExtension {
             .or_else(|| worktree.which("freak-lsp"))
             .ok_or_else(|| {
                 "freak-lsp was not found on PATH. Build it with \
-                 `python src/compiler/v4/build_lsp.py` in Freak-lang, or set \
+                 `python src/compiler/v4/tools/build_lsp.py` in Freak-lang, or set \
                  lsp.freak-lsp.binary.path in Zed's settings."
                     .to_string()
             })?;
