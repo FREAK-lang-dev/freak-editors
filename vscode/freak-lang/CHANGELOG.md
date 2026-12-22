@@ -1,5 +1,10 @@
 # Changelog
 
+## [Unreleased]
+
+- Run Hangar commands through `hangar` instead of `freak hangar`, which FREAK
+  releases after 0.16.1 no longer have.
+
 ## [0.15.3] - 2026-12-05
 
 - Discover the compiler's bundled language server and check its version before

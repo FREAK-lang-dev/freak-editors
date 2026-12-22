@@ -57,3 +57,16 @@ test('discovers the matching bundled server and preserves standalone fallback', 
     assert.deepEqual(await collect(), []);
     assert(logs.some(line => line.includes('version probe timed out')));
 });
+
+test('runs the hangar installed next to the configured compiler', t => {
+    const { hangarPath } = require('../vscode/freak-lang/toolchain');
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'freak hangar '));
+    t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+    const suffix = process.platform === 'win32' ? '.exe' : '';
+    const compiler = path.join(root, `freak${suffix}`);
+    assert.equal(hangarPath('freak'), 'hangar');
+    assert.equal(hangarPath(compiler), 'hangar');
+    const hangar = path.join(root, `hangar${suffix}`);
+    fs.writeFileSync(hangar, '', { mode: 0o700 });
+    assert.equal(hangarPath(compiler), hangar);
+});

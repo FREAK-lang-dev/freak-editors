@@ -85,4 +85,11 @@ async function* nativeServers(compiler, log) {
     }
 }
 
-module.exports = { nativeServers };
+// hangar is its own command, installed next to freak. Prefer the one beside the
+// configured compiler; otherwise let PATH decide.
+function hangarPath(compiler) {
+    if (path.basename(compiler) === compiler) return 'hangar';
+    return pathCandidates('hangar', [path.dirname(path.resolve(compiler))]).find(executable) || 'hangar';
+}
+
+module.exports = { hangarPath, nativeServers };
