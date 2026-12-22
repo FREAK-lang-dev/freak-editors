@@ -64,9 +64,14 @@ test('runs the hangar installed next to the configured compiler', t => {
     t.after(() => fs.rmSync(root, { recursive: true, force: true }));
     const suffix = process.platform === 'win32' ? '.exe' : '';
     const compiler = path.join(root, `freak${suffix}`);
-    assert.equal(hangarPath('freak'), 'hangar');
-    assert.equal(hangarPath(compiler), 'hangar');
+    assert.equal(hangarPath('freak', root), 'hangar');
+    assert.equal(hangarPath(compiler, os.tmpdir()), 'hangar');
     const hangar = path.join(root, `hangar${suffix}`);
     fs.writeFileSync(hangar, '', { mode: 0o700 });
-    assert.equal(hangarPath(compiler), hangar);
+    assert.equal(hangarPath(compiler, os.tmpdir()), hangar);
+    // Relative paths start at the task's directory, not the extension host's.
+    assert.equal(hangarPath(`./freak${suffix}`, root), hangar);
+    const project = path.join(root, 'project');
+    assert.equal(hangarPath(`../freak${suffix}`, project), hangar);
+    assert.equal(hangarPath('${workspaceFolder}/freak', project, root), hangar);
 });

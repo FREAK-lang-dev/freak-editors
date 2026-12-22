@@ -86,10 +86,13 @@ async function* nativeServers(compiler, log) {
 }
 
 // hangar is its own command, installed next to freak. Prefer the one beside the
-// configured compiler; otherwise let PATH decide.
-function hangarPath(compiler) {
+// configured compiler; otherwise let PATH decide. VS Code itself expands
+// ${workspaceFolder} and resolves relative paths against the task's directory,
+// so the lookup has to do the same to find the compiler it would have run.
+function hangarPath(compiler, cwd, workspaceFolder = cwd) {
     if (path.basename(compiler) === compiler) return 'hangar';
-    return pathCandidates('hangar', [path.dirname(path.resolve(compiler))]).find(executable) || 'hangar';
+    const expanded = compiler.replaceAll('${workspaceFolder}', () => workspaceFolder);
+    return pathCandidates('hangar', [path.dirname(path.resolve(cwd, expanded))]).find(executable) || 'hangar';
 }
 
 module.exports = { hangarPath, nativeServers };
