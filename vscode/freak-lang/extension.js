@@ -191,7 +191,7 @@ async function runHangar(args) {
         return;
     }
     await runCompiler(`hangar ${args.join(' ')}`, args, cwd, project && project.folder,
-        hangarPath(compilerPath()));
+        hangarPath(compilerPath(), cwd, project && project.folder ? project.folder.uri.fsPath : cwd));
 }
 
 async function testProject() {
