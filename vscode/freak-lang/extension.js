@@ -3,7 +3,7 @@ const path = require('path');
 const fs = require('fs');
 const { execFile, execSync, spawn } = require('child_process');
 const { CloseAction, LanguageClient, TransportKind } = require('vscode-languageclient/node');
-const { nativeServers } = require('./toolchain');
+const { hangarPath, nativeServers } = require('./toolchain');
 
 let client = null;
 let outputChannel = null;
@@ -91,13 +91,13 @@ function compilerPath() {
 
 // ---- Compiler commands ----
 
-function runCompiler(label, args, cwd, scope) {
+function runCompiler(label, args, cwd, scope, program = compilerPath()) {
     const task = new vscode.Task(
-        { type: 'freak', command: args[0] },
+        { type: 'freak', command: label.split(' ')[0] },
         scope || vscode.TaskScope.Workspace,
         label,
         'freak',
-        new vscode.ProcessExecution(compilerPath(), args, { cwd }),
+        new vscode.ProcessExecution(program, args, { cwd }),
         '$freak',
     );
     task.presentationOptions = { clear: true, panel: vscode.TaskPanelKind.Dedicated, showReuseMessage: false };
@@ -190,7 +190,8 @@ async function runHangar(args) {
         vscode.window.showErrorMessage('FREAK: some files could not be saved, so Hangar was not run.');
         return;
     }
-    await runCompiler(`hangar ${args.join(' ')}`, ['hangar', ...args], cwd, project && project.folder);
+    await runCompiler(`hangar ${args.join(' ')}`, args, cwd, project && project.folder,
+        hangarPath(compilerPath()));
 }
 
 async function testProject() {

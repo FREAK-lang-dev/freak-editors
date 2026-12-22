@@ -49,7 +49,7 @@ With `freak` 0.15.0 or later on your `PATH` (or `freak.compilerPath` set):
 
 ## Hangar
 
-The **Hangar** commands in the Command Palette run `freak hangar ...` in the
+The **Hangar** commands in the Command Palette run `hangar ...` in the
 project that owns the active file (the nearest `hangar.toml`):
 
 - **Install Dependencies**, **Update Dependencies**, **Add Dependency...**
@@ -62,7 +62,8 @@ project that owns the active file (the nearest `hangar.toml`):
 
 Registry and auth commands need FREAK 0.15.1 or later.
 **Search Registry...** and **Show Dependency Tree** require a compiler that
-provides `freak hangar search` and `freak hangar tree`.
+provides `hangar search` and `hangar tree`. The extension runs the `hangar`
+next to `freak.compilerPath`, or the one on `PATH`.
 
 ## Another language server
 
