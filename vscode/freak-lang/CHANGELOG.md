@@ -2,8 +2,11 @@
 
 ## [Unreleased]
 
+## [0.15.4] - 2026-12-23
+
 - Run Hangar commands through `hangar` instead of `freak hangar`, which FREAK
   releases after 0.16.1 no longer have.
+- Highlight `---` and `--!` documentation comments.
 
 ## [0.15.3] - 2026-12-05
 
