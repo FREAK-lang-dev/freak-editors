@@ -57,6 +57,18 @@
           ".koma"
         ],
         "configuration": "./koma-language-configuration.json"
+      },
+      {
+        "id": "freakscript",
+        "aliases": [
+          "FreakScript",
+          "freakscript"
+        ],
+        "extensions": [
+          ".fks"
+        ],
+        "firstLine": "^#!.*\\b(fks|freakscript)\\b",
+        "configuration": "./freakscript-language-configuration.json"
       }
     ],
     "grammars": [
@@ -75,6 +87,11 @@
         }
       },
       {
+        "language": "freakscript",
+        "scopeName": "source.freakscript",
+        "path": "./syntaxes/freakscript.tmLanguage.json"
+      },
+      {
         "scopeName": "markdown.freak.codeblock",
         "path": "./syntaxes/markdown-freak.tmLanguage.json",
         "injectTo": [
@@ -83,6 +100,7 @@
         "embeddedLanguages": {
           "meta.embedded.block.freak": "freak",
           "meta.embedded.block.koma": "koma",
+          "meta.embedded.block.freakscript": "freakscript",
           "meta.embedded.inline.freak": "freak"
         }
       }
