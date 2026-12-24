@@ -61,6 +61,50 @@ const oniguruma = require('vscode-oniguruma');
     ['extern [C, link="math", if target_arch = "x86_64"] {', 'C', 'storage.type.abi.freak'],
     ['extern [C, link="math", if target_arch = "x86_64"] {', 'target_arch', 'entity.other.attribute-name.freak'],
     ['pilot link = 1', 'link', 'variable.other.freak'],
+    // Interpolation holds code; other braces are text (bible 1.2).
+    ['say "{fs::exists(\\"a.txt\\")}"', 'a.txt', 'meta.interpolation.freak'],
+    ['say "{n * 100 / total}%"', '100', 'constant.numeric.integer.freak'],
+    ['if ch == "{" { give back 1 }', 'give back', 'keyword.control.freak'],
+    // Chars, lifetimes and number suffixes.
+    ["pilot q: char = 'a'", "'a'", 'string.quoted.single.freak'],
+    ["task longer<'a>(lend 'a x: word) -> word {", "'a", 'storage.modifier.lifetime.freak'],
+    ["task longer<'a>(lend 'a x: word) -> word {", 'word', 'storage.type.primitive.freak'],
+    ['pilot b = 200t', '200t', 'constant.numeric.integer.freak'],
+    ['pilot r = 3.14f', '3.14f', 'constant.numeric.float.freak'],
+    ['pilot o = 0o17', '0o17', 'invalid.illegal.octal.freak'],
+    // Operators.
+    ['pilot x = a & mask', '&', 'keyword.operator.bitwise.freak'],
+    ['pilot x = 1 << 12', '<<', 'keyword.operator.bitwise.freak'],
+    ['crc ^= byte', '^=', 'keyword.operator.assignment.freak'],
+    ['task square(x: num) => x * x', '=>', 'keyword.operator.arrow.freak'],
+    ['if a && b { }', '&&', 'invalid.illegal.operator.freak'],
+    ['say base PLUS ULTRA emotion', 'PLUS ULTRA', 'keyword.operator.anime.freak'],
+    // Keywords that were missing.
+    ['fixed pilot d: dyn Speak = t', 'dyn', 'keyword.declaration.freak'],
+    ['task f(p: *mut tiny) -> void', 'mut', 'keyword.declaration.freak'],
+    ['use left::{value as left_value}', 'as', 'keyword.other.freak'],
+    ['training arc until power >= 5 max 10 sessions {', 'until', 'keyword.control.freak'],
+    ['training arc until power >= 5 max 10 sessions {', 'max', 'keyword.control.freak'],
+    ['training arc until power >= 5 max 10 sessions {', 'sessions', 'keyword.control.freak'],
+    ['only on TrueRoute from result {', 'from', 'keyword.control.freak'],
+    ['sadly call()', 'sadly', 'keyword.other.freak'],
+    // Declarations and paths.
+    ['task first<T>(xs: List<T>) -> maybe<T> {', 'first', 'entity.name.function.freak'],
+    ['variant Contact { Laser }', 'Contact', 'entity.name.type.freak'],
+    ['impl Loud for Eishi {', 'for', 'keyword.declaration.freak'],
+    ['impl Loud for Eishi {', 'Eishi', 'entity.name.type.freak'],
+    ['pilot t = std::fs::read(p)', 'fs', 'entity.name.namespace.freak'],
+    ['pilot t = std::fs::read(p)', 'read', 'entity.name.function.call.freak'],
+    ['task f(v: std::ffi::c_int) -> void', 'c_int', 'support.type.ffi.freak'],
+    ['pilot p: power<9000> = x', 'power', 'storage.type.special.freak'],
+  ];
+  // Words that are ordinary names here, whatever they mean elsewhere.
+  const names = [
+    ['self.power = 3', 'power'], ['task strike(power: int) -> void {', 'power'], ['if power > 5 { }', 'power'],
+    ['pilot s = o.step - 1', 'step'], ['d.focused.bg = 1', 'focused'],
+    ['if step and ready { }', 'step'], ['for each step in steps { }', 'step'],
+    ['expect(app, "home", 200)', 'expect'], ['if not test { give back }', 'test'],
+    ['say max(a, b)', 'max'], ['if alias == name { }', 'alias'],
   ];
   {
     const token = grammar.tokenizeLine('---- banner').tokens[0];
@@ -70,6 +114,11 @@ const oniguruma = require('vscode-oniguruma');
     const offset = line.indexOf(text);
     const token = grammar.tokenizeLine(line).tokens.find(t => t.startIndex <= offset && t.endIndex > offset);
     assert(token?.scopes.includes(scope), `${text}: expected ${scope}, got ${JSON.stringify(token)}`);
+  }
+  for (const [line, text] of names) {
+    const offset = line.indexOf(text);
+    const token = grammar.tokenizeLine(line).tokens.find(t => t.startIndex <= offset && t.endIndex > offset);
+    assert(!/keyword|storage|constant/.test(token.scopes.join(' ')), `${line}: ${text} is a name, got ${token.scopes}`);
   }
   const checkLines = async (scopeName, rows) => {
     const grammar = await registry.loadGrammar(scopeName);
@@ -85,6 +134,13 @@ const oniguruma = require('vscode-oniguruma');
       }
     }
   };
+  // A literal brace or a lifetime must not colour the rest of the file.
+  await checkLines('source.freak', [
+    ['if ch == "{" or body == "{\\"id\\": 1" { say 1 }', ['or', 'keyword.operator.logical.freak'], ['say', 'keyword.other.freak']],
+    ["task pick<'a>(lend 'a x: Point) -> Point {"],
+    ['pilot after = 1', ['pilot', 'keyword.declaration.freak'], ['pilot', 'string.quoted.double.freak', true]],
+    ['-- done', ['done', 'comment.line.double-dash.freak']],
+  ]);
   await checkLines('text.html.koma', [
     ['@-- @cue comment', ['@cue', 'comment.line.koma']],
     ['@koma counter', ['counter', 'entity.name.function.koma']],
@@ -116,5 +172,5 @@ const oniguruma = require('vscode-oniguruma');
     ['```'],
   ]);
   registry.dispose();
-  console.log(`VS Code: ${cases.length} FREAK token checks plus Kamishibai and Markdown scopes passed`);
+  console.log(`VS Code: ${cases.length + names.length} FREAK token checks plus Kamishibai and Markdown scopes passed`);
 })().catch(error => { console.error(error); process.exitCode = 1; });

@@ -7,10 +7,14 @@
     { "include": "#extern-header" },
     { "include": "#annotations" },
     { "include": "#strings" },
+    { "include": "#characters" },
     { "include": "#numbers" },
+    { "include": "#loop-headers" },
     { "include": "#declarations" },
     { "include": "#shapes" },
     { "include": "#variables" },
+    { "include": "#members" },
+    { "include": "#paths" },
     { "include": "#keywords" },
     { "include": "#types" },
     { "include": "#constants" },
@@ -25,14 +29,25 @@
         "2": { "name": "punctuation.section.brackets.begin.freak" }
       },
       "end": "\\]",
-      "endCaptures": { "0": { "name": "punctuation.section.brackets.end.freak" } },
+      "endCaptures": {
+        "0": { "name": "punctuation.section.brackets.end.freak" }
+      },
       "patterns": [
         { "include": "#comments" },
         { "include": "#strings" },
         { "include": "#operators" },
-        { "match": "\\b(C|cdecl|system|win64|sysv64)\\b", "name": "storage.type.abi.freak" },
-        { "match": "\\b(link|load|target_os|target_arch)\\b", "name": "entity.other.attribute-name.freak" },
-        { "match": "\\bif\\b", "name": "keyword.control.freak" }
+        {
+          "match": "\\b(C|cdecl|system|win64|sysv64)\\b",
+          "name": "storage.type.abi.freak"
+        },
+        {
+          "match": "\\b(link|load|target_os|target_arch)\\b",
+          "name": "entity.other.attribute-name.freak"
+        },
+        {
+          "match": "\\bif\\b",
+          "name": "keyword.control.freak"
+        }
       ]
     },
     "comments": {
@@ -75,8 +90,9 @@
               "match": "\\\\."
             },
             {
+              "comment": "Only a body that reads like code and closes on this line is evaluated (bible 1.2). Any other brace, such as \"{\" or JSON text, is literal and must not swallow the closing quote.",
               "name": "meta.interpolation.freak",
-              "begin": "\\{",
+              "begin": "\\{(?=\\s*[a-zA-Z0-9_(+\\-!~](?:[^\"\\\\{}:]|::|\\\\.)*\\})",
               "end": "\\}",
               "beginCaptures": {
                 "0": { "name": "punctuation.section.interpolation.begin.freak" }
@@ -85,24 +101,40 @@
                 "0": { "name": "punctuation.section.interpolation.end.freak" }
               },
               "patterns": [
-                { "include": "#keywords" },
+                {
+                  "comment": "Inside a body, string quotes are escaped.",
+                  "name": "string.quoted.double.freak",
+                  "begin": "\\\\\"",
+                  "end": "\\\\\""
+                },
+                { "include": "#characters" },
                 { "include": "#numbers" },
+                { "include": "#members" },
+                { "include": "#paths" },
+                { "include": "#keywords" },
+                { "include": "#types" },
+                { "include": "#constants" },
                 { "include": "#operators" },
-                { "include": "#variables" }
+                { "include": "#functions" }
               ]
             }
           ]
+        }
+      ]
+    },
+    "characters": {
+      "patterns": [
+        {
+          "comment": "A char holds one character or escape. Anything else after a quote is a lifetime, which never closes.",
+          "name": "string.quoted.single.freak",
+          "match": "'(?:(\\\\[nrt0'\"\\\\])|[^'\\\\])'",
+          "captures": {
+            "1": { "name": "constant.character.escape.freak" }
+          }
         },
         {
-          "name": "string.quoted.single.freak",
-          "begin": "'",
-          "end": "'",
-          "patterns": [
-            {
-              "name": "constant.character.escape.freak",
-              "match": "\\\\(?:[nrt\\\\\"0{}]|x[0-9a-fA-F]{2})"
-            }
-          ]
+          "name": "storage.modifier.lifetime.freak",
+          "match": "'[a-zA-Z_][a-zA-Z0-9_]*"
         }
       ]
     },
@@ -110,23 +142,160 @@
       "patterns": [
         {
           "name": "constant.numeric.hex.freak",
-          "match": "\\b0x[0-9a-fA-F_]+\\b"
+          "match": "\\b0[xX][0-9a-fA-F_]+\\b"
         },
         {
           "name": "constant.numeric.binary.freak",
-          "match": "\\b0b[01_]+\\b"
+          "match": "\\b0[bB][01_]+\\b"
         },
         {
-          "name": "constant.numeric.octal.freak",
-          "match": "\\b0o[0-7_]+\\b"
+          "comment": "FREAK has no octal literals (V4 reports them by name).",
+          "name": "invalid.illegal.octal.freak",
+          "match": "\\b0[oO][0-9_]+\\b"
         },
         {
           "name": "constant.numeric.float.freak",
-          "match": "\\b[0-9][0-9_]*\\.[0-9][0-9_]*\\b"
+          "match": "\\b[0-9][0-9_]*\\.[0-9][0-9_]*f?\\b"
         },
         {
+          "comment": "Suffixes: u = uint, t = tiny, b = big; f above = float.",
           "name": "constant.numeric.integer.freak",
-          "match": "\\b[0-9][0-9_]*\\b"
+          "match": "\\b[0-9][0-9_]*[utb]?\\b"
+        }
+      ]
+    },
+    "loop-headers": {
+      "patterns": [
+        {
+          "comment": "`step` is a keyword only in this header, after the range.",
+          "begin": "\\b(for\\s+each)\\b(?:\\s+([a-zA-Z_][a-zA-Z0-9_]*))?",
+          "end": "(?=[{}])|$",
+          "beginCaptures": {
+            "1": { "name": "keyword.control.freak" },
+            "2": { "name": "variable.other.freak" }
+          },
+          "patterns": [
+            {
+              "match": "(?<=[a-zA-Z0-9_)\\]])(?<!\\bin)\\s+(step)(?=\\s+[-~0-9a-zA-Z_(])",
+              "captures": {
+                "1": { "name": "keyword.control.freak" }
+              }
+            },
+            { "include": "$self" }
+          ]
+        },
+        {
+          "begin": "\\bonly\\s+on\\b",
+          "end": "(?=[{}])|$",
+          "beginCaptures": {
+            "0": { "name": "keyword.control.freak" }
+          },
+          "patterns": [
+            {
+              "name": "keyword.control.freak",
+              "match": "\\bfrom\\b"
+            },
+            { "include": "$self" }
+          ]
+        }
+      ]
+    },
+    "declarations": {
+      "patterns": [
+        {
+          "name": "meta.function.freak",
+          "match": "\\b(task)\\s+([a-zA-Z_][a-zA-Z0-9_]*)",
+          "captures": {
+            "1": { "name": "keyword.declaration.freak" },
+            "2": { "name": "entity.name.function.freak" }
+          }
+        }
+      ]
+    },
+    "shapes": {
+      "patterns": [
+        {
+          "name": "meta.shape.freak",
+          "match": "\\b(shape|doctrine|variant|alias|route)\\s+(?!(?:and|or)\\b)([a-zA-Z_][a-zA-Z0-9_]*)",
+          "captures": {
+            "1": { "name": "keyword.declaration.freak" },
+            "2": { "name": "entity.name.type.freak" }
+          }
+        },
+        {
+          "name": "meta.impl.freak",
+          "begin": "\\bimpl\\b",
+          "end": "(?=\\{)|$",
+          "beginCaptures": {
+            "0": { "name": "keyword.declaration.freak" }
+          },
+          "patterns": [
+            { "include": "#comments" },
+            {
+              "name": "keyword.declaration.freak",
+              "match": "\\bfor\\b|(?<=\\*)(?:mut|const)\\b"
+            },
+            { "include": "#types" },
+            {
+              "name": "entity.name.type.freak",
+              "match": "\\b[a-zA-Z_][a-zA-Z0-9_]*"
+            },
+            { "include": "#operators" }
+          ]
+        }
+      ]
+    },
+    "variables": {
+      "patterns": [
+        {
+          "name": "meta.variable.freak",
+          "match": "\\b((?:fixed|grounded)\\s+pilot|pilot\\s+mut|pilot)\\s+([a-zA-Z_][a-zA-Z0-9_]*)",
+          "captures": {
+            "1": { "name": "keyword.declaration.freak" },
+            "2": { "name": "variable.other.freak" }
+          }
+        }
+      ]
+    },
+    "members": {
+      "comment": "A name after a dot is a field or method, even when it is spelled like a keyword.",
+      "patterns": [
+        {
+          "match": "(?<!\\.)\\.\\s*([a-zA-Z_][a-zA-Z0-9_]*)(?=\\s*\\()",
+          "captures": {
+            "1": { "name": "entity.name.function.call.freak" }
+          }
+        },
+        {
+          "match": "(?<=[a-zA-Z0-9_)\\]}?\"'])\\.([a-zA-Z_][a-zA-Z0-9_]*)",
+          "captures": {
+            "1": { "name": "variable.other.property.freak" }
+          }
+        }
+      ]
+    },
+    "paths": {
+      "comment": "`std::fs::read(...)`: modules or types, then the item.",
+      "patterns": [
+        {
+          "name": "entity.name.namespace.freak",
+          "match": "\\b(?!(?:int|uint|num|tiny|bool|word|char|void|never|float|float32|big|maybe|result|List|Map|Set|Lineup|Shared|Weak)\\b)[a-zA-Z_][a-zA-Z0-9_]*(?=::)"
+        },
+        {
+          "name": "support.type.ffi.freak",
+          "match": "(?<=::)c_(?:void|bool|char|schar|uchar|short|ushort|int|uint|long|ulong|longlong|ulonglong|size|isize|float|double)\\b"
+        },
+        {
+          "name": "entity.name.function.call.freak",
+          "match": "(?<=::)[a-zA-Z_][a-zA-Z0-9_]*(?=\\s*\\()"
+        },
+        {
+          "name": "entity.name.type.freak",
+          "match": "(?<=::)[A-Z][a-zA-Z0-9_]*"
+        },
+        {
+          "name": "meta.path.freak",
+          "match": "(?<=::)[a-zA-Z_][a-zA-Z0-9_]*"
         }
       ]
     },
@@ -134,11 +303,15 @@
       "patterns": [
         {
           "name": "keyword.control.freak",
-          "match": "\\b(if|else|when|while|repeat until|repeat while|repeat|times with|times|training arc|for each|for|in|give back|bringing back|check result|check route|check|got)\\b"
+          "match": "\\b(if|else|when|while|repeat\\s+until|repeat\\s+while|repeat|until|times\\s+with|times|training\\s+arc|for|in|give\\s+back|bringing\\s+back|check\\s+result|check\\s+route|check|got)\\b"
         },
         {
           "name": "keyword.control.freak",
-          "match": "\\bstep\\b(?=\\s+[-0-9a-zA-Z_(])"
+          "match": "\\bmax\\b(?=\\s+[^\\s=].*\\bsessions\\b)"
+        },
+        {
+          "name": "keyword.control.freak",
+          "match": "\\bsessions(\\s+with\\s+growth)?\\b(?=\\s*(?:\\{|$))"
         },
         {
           "name": "keyword.control.flow.freak",
@@ -146,39 +319,74 @@
         },
         {
           "name": "keyword.declaration.freak",
-          "match": "\\b(grounded pilot|fixed pilot|pilot mut|pilot|task|shape|doctrine|variant|alias|impl|launch|extern|use|lend mut|lend)\\b"
+          "match": "\\b((?:fixed|grounded)\\s+pilot|pilot\\s+mut|pilot|task|shape|doctrine|impl|launch|extern|use|lend\\s+mut|lend|mut|move)\\b"
+        },
+        {
+          "name": "keyword.declaration.freak",
+          "match": "\\bdyn\\b(?=\\s+[a-zA-Z_])"
+        },
+        {
+          "name": "keyword.declaration.freak",
+          "match": "(?<=\\*)const\\b"
         },
         {
           "name": "keyword.other.freak",
-          "match": "\\b(say|done|eventually|foreshadow|payoff|deus_ex_machina|isekai|trust-me|trust me)\\b"
+          "match": "\\bon\\s+my\\s+honor\\s+as\\b(?:\\s+(\\.[a-z_]+))?",
+          "captures": {
+            "1": { "name": "constant.language.honor.freak" }
+          }
+        },
+        {
+          "name": "keyword.other.freak",
+          "match": "\\b(say|done|as|eventually|foreshadow|payoff|sadly|deus_ex_machina|isekai|trust-me|trust\\s+me|for\\s+science|knowing\\s+this\\s+will\\s+hurt)\\b"
         },
         {
           "name": "keyword.operator.logical.freak",
-          "match": "\\b(and|or|not)\\b"
+          "match": "\\b(and|or(?!\\s+else\\b)|not)\\b"
+        },
+        {
+          "comment": "Uppercase on purpose; `nakama` is a name.",
+          "name": "keyword.operator.anime.freak",
+          "match": "\\b(NAKAMA|TSUNDERE|PLUS\\s+ULTRA|FINAL\\s+FORM)\\b"
         },
         {
           "name": "keyword.other.special.freak",
-          "match": "\\b(some|nobody|ok|err|or else|copy)\\b"
+          "match": "\\b(some|nobody|ok|err|or\\s+else|copy)\\b"
+        },
+        {
+          "comment": "The test words are ordinary names outside a test block.",
+          "name": "keyword.other.test.freak",
+          "match": "\\btest\\b(?=\\s+\")"
         },
         {
           "name": "keyword.other.test.freak",
-          "match": "\\b(test|expect|to be|to equal)\\b"
+          "match": "\\bexpect\\b(?=.*\\bto\\s+(?:be|equal)\\b)"
+        },
+        {
+          "name": "keyword.other.test.freak",
+          "match": "\\bto\\s+(?:be|equal)\\b"
         }
       ]
     },
     "types": {
       "patterns": [
         {
+          "comment": "Before a single colon or a dot it is a field, parameter or binding name.",
           "name": "storage.type.primitive.freak",
-          "match": "\\b(int|uint|num|tiny|bool|word|char|void|never|float|float32|big)\\b"
+          "match": "\\b(int|uint|num|tiny|bool|word|char|void|never|float|float32|big)\\b(?!\\s*:(?!:)|\\.[a-zA-Z_])"
+        },
+        {
+          "name": "support.type.ffi.freak",
+          "match": "\\bc_(?:void|bool|char|schar|uchar|short|ushort|int|uint|long|ulong|longlong|ulonglong|size|isize|float|double)\\b"
         },
         {
           "name": "storage.type.generic.freak",
-          "match": "\\b(maybe|result|List|Map|Set|Lineup|Shared|Weak)\\b"
+          "match": "\\b(maybe|result|List|Map|Set|Lineup|Shared|Weak)\\b(?!\\s*:(?!:))"
         },
         {
+          "comment": "`power`, `prob` and `mood` are ordinary names unless used as a type.",
           "name": "storage.type.special.freak",
-          "match": "\\b(mood|prob|power|route)\\b"
+          "match": "\\b(?:route\\b|(?:power|causality)(?=<|::)|prob(?=\\s*\\[)|(?<=: )mood\\b|(?<=-> )mood\\b)"
         }
       ]
     },
@@ -186,11 +394,23 @@
       "patterns": [
         {
           "name": "constant.language.boolean.freak",
-          "match": "\\b(true|false|yes|no|hai|iie|True|False|Yes|No|Hai|Iie|TRUE|FALSE|YES|NO|HAI|IIE)\\b"
+          "match": "\\b(?i:true|false|yes|no|hai|iie)\\b"
         },
         {
           "name": "constant.language.mood.freak",
           "match": "\\.(chill|focused|hype|mono_no_aware|muv_luv)\\b"
+        },
+        {
+          "name": "variable.language.self.freak",
+          "match": "\\bself\\b"
+        },
+        {
+          "name": "constant.other.caps.freak",
+          "match": "\\b[A-Z][A-Z0-9_]+\\b(?!\\s*[(<{])"
+        },
+        {
+          "name": "entity.name.type.freak",
+          "match": "\\b[A-Z][a-zA-Z0-9_]*\\b(?!\\s*\\()"
         }
       ]
     },
@@ -198,7 +418,7 @@
       "patterns": [
         {
           "name": "keyword.operator.range.freak",
-          "match": "\\.\\.=?"
+          "match": "\\.\\.[.=]?"
         },
         {
           "name": "punctuation.terminator.statement.freak",
@@ -210,19 +430,38 @@
         },
         {
           "name": "keyword.operator.arrow.freak",
-          "match": "->"
+          "match": "->|=>"
         },
         {
-          "name": "keyword.operator.comparison.freak",
-          "match": "(==|!=|<=|>=|<|>)"
+          "comment": "Logic is spelled with words: and, or, not.",
+          "name": "invalid.illegal.operator.freak",
+          "match": "&&"
+        },
+        {
+          "comment": "`||` is an empty closure parameter list.",
+          "name": "keyword.operator.closure.freak",
+          "match": "\\|\\|"
         },
         {
           "name": "keyword.operator.assignment.freak",
-          "match": "(\\+=|-=|\\*=|/=|=)"
+          "match": "<<=|>>=|[-+*/%&|^]=|=(?!=)"
+        },
+        {
+          "comment": "`>>` that closes two type argument lists is not a shift.",
+          "name": "keyword.operator.bitwise.freak",
+          "match": "<<|>>(?=\\s*[a-zA-Z0-9_(~-])|[&|^~]"
+        },
+        {
+          "name": "keyword.operator.comparison.freak",
+          "match": "==|!=|<=|>=|<|>"
+        },
+        {
+          "name": "keyword.operator.logical.freak",
+          "match": "!"
         },
         {
           "name": "keyword.operator.arithmetic.freak",
-          "match": "(\\+|-|\\*|/|%)"
+          "match": "\\*\\*|[-+*/%]"
         },
         {
           "name": "keyword.operator.propagation.freak",
@@ -230,68 +469,11 @@
         }
       ]
     },
-    "declarations": {
-      "patterns": [
-        {
-          "name": "meta.function.freak",
-          "match": "\\b(task)\\s+([a-zA-Z_][a-zA-Z0-9_]*)\\s*\\(",
-          "captures": {
-            "1": { "name": "keyword.declaration.freak" },
-            "2": { "name": "entity.name.function.freak" }
-          }
-        }
-      ]
-    },
     "functions": {
       "patterns": [
         {
-          "name": "meta.function-call.freak",
-          "match": "\\b([a-zA-Z_][a-zA-Z0-9_]*)\\s*\\(",
-          "captures": {
-            "1": { "name": "entity.name.function.call.freak" }
-          }
-        },
-        {
-          "name": "meta.method-call.freak",
-          "match": "\\b([a-zA-Z_][a-zA-Z0-9_]*)::([a-zA-Z_][a-zA-Z0-9_]*)",
-          "captures": {
-            "1": { "name": "entity.name.namespace.freak" },
-            "2": { "name": "entity.name.function.freak" }
-          }
-        }
-      ]
-    },
-    "shapes": {
-      "patterns": [
-        {
-          "name": "meta.shape.freak",
-          "match": "\\b(shape|doctrine)\\s+([a-zA-Z_][a-zA-Z0-9_]*)",
-          "captures": {
-            "1": { "name": "keyword.declaration.freak" },
-            "2": { "name": "entity.name.type.freak" }
-          }
-        },
-        {
-          "name": "meta.impl.freak",
-          "match": "\\b(impl)\\s+([a-zA-Z_][a-zA-Z0-9_]*)(?:\\s+(for)\\s+([a-zA-Z_][a-zA-Z0-9_]*))?",
-          "captures": {
-            "1": { "name": "keyword.declaration.freak" },
-            "2": { "name": "entity.name.type.freak" },
-            "3": { "name": "keyword.declaration.freak" },
-            "4": { "name": "entity.name.type.freak" }
-          }
-        }
-      ]
-    },
-    "variables": {
-      "patterns": [
-        {
-          "name": "meta.variable.freak",
-          "match": "\\b(grounded pilot|fixed pilot|pilot mut|pilot)\\s+([a-zA-Z_][a-zA-Z0-9_]*)",
-          "captures": {
-            "1": { "name": "keyword.declaration.freak" },
-            "2": { "name": "variable.other.freak" }
-          }
+          "name": "entity.name.function.call.freak",
+          "match": "\\b[a-zA-Z_][a-zA-Z0-9_]*(?=\\s*\\()"
         }
       ]
     }
