@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+- Stop a literal `{` in a string (`"{"`, JSON text) or a lifetime (`'a`) from
+  colouring the rest of the file as a string.
+- Highlight bitwise operators, `=>`, number suffixes, `dyn`, `move`, `as`, the
+  anime operators, FFI types and every part of a `std::fs::read` path.
+- Leave `power`, `mood`, `step`, `test` and `expect` alone where they are
+  ordinary names, and any name after a dot.
+
 ## [0.15.4] - 2026-12-23
 
 - Run Hangar commands through `hangar` instead of `freak hangar`, which FREAK
