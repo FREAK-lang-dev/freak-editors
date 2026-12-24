@@ -65,6 +65,9 @@ const oniguruma = require('vscode-oniguruma');
     // Interpolation holds code; other braces are text (bible 1.2).
     ['say "{fs::exists(\\"a.txt\\")}"', 'a.txt', 'meta.interpolation.freak'],
     ['say "{n * 100 / total}%"', '100', 'constant.numeric.integer.freak'],
+    ['say "{fs::exists(\\"a:b\\")}"', 'exists', 'entity.name.function.call.freak'],
+    ['pilot m:mood = .hype', 'mood', 'storage.type.special.freak'],
+    ['for science, call()', 'for science', 'keyword.other.freak'],
     ['if ch == "{" { give back 1 }', 'give back', 'keyword.control.freak'],
     // Chars, lifetimes and number suffixes.
     ["pilot q: char = 'a'", "'a'", 'string.quoted.single.freak'],
@@ -141,6 +144,8 @@ const oniguruma = require('vscode-oniguruma');
     ["task pick<'a>(lend 'a x: Point) -> Point {"],
     ['pilot after = 1', ['pilot', 'keyword.declaration.freak'], ['pilot', 'string.quoted.double.freak', true]],
     ['-- done', ['done', 'comment.line.double-dash.freak']],
+    ['say "{foo \\"}"'],
+    ['pilot last = 1', ['pilot', 'keyword.declaration.freak'], ['pilot', 'string.quoted.double.freak', true]],
   ]);
   // FreakScript differs from FREAK: every brace in a word interpolates, quotes
   // nest unescaped, octal and exponents exist, and a quote is not a char.
@@ -154,6 +159,10 @@ const oniguruma = require('vscode-oniguruma');
       ['\\u{1F525}', 'constant.character.escape.freakscript']],
     ['pilot big = 0o17 + 2.5e-3', ['big', 'variable.other.freakscript'],
       ['0o17', 'constant.numeric.octal.freakscript'], ['2.5e-3', 'constant.numeric.float.freakscript']],
+    ['say echo(int)', ['int', 'storage.type.primitive.freakscript', true]],
+    ['task f(a:int, m: Map<word, int>) -> void {', ['int', 'storage.type.primitive.freakscript'],
+      ['word', 'storage.type.primitive.freakscript'], ['void', 'storage.type.primitive.freakscript']],
+    ['for science, say 1', ['science', 'keyword.other.freakscript']],
     ['say big', ['big', 'storage.type.primitive.freakscript', true]],
     ['curse "Kasumi saw everything"', ['curse', 'keyword.control.flow.freakscript']],
     ['prob[0.3] chance { say 1 }', ['prob', 'keyword.other.freakscript'], ['chance', 'keyword.other.freakscript']],
