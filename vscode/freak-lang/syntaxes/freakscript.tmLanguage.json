@@ -154,7 +154,7 @@
       "patterns": [
         {
           "name": "keyword.control.freakscript",
-          "match": "\\b(if|else|when|while|repeat\\s+until|repeat\\s+while|repeat|until|times\\s+with|times|training\\s+arc|for|in|give\\s+back|bringing\\s+back|check\\s+result|check\\s+route|check)\\b"
+          "match": "\\b(if|else|when|while|repeat\\s+until|repeat\\s+while|repeat|until|times\\s+with|times|training\\s+arc|for(?!\\s+science\\b)|in|give\\s+back|bringing\\s+back|check\\s+result|check\\s+route|check)\\b"
         },
         {
           "name": "keyword.control.freakscript",
@@ -210,13 +210,40 @@
     "types": {
       "patterns": [
         {
-          "comment": "Types appear only in annotations; elsewhere these are names.",
-          "name": "storage.type.primitive.freakscript",
-          "match": "(?<=: |-> |[<,(]|, )(?:int|num|word|bool|void|any)\\b(?=\\s*(?:[=,)>{\\]}]|=>|--|$))"
+          "comment": "Type names are ordinary names outside annotations.",
+          "match": "(?:(?<!:):|(->))\\s*(?:(int|num|word|bool|void|any)|(maybe|result))\\b(?=\\s*(?:[=,)>{\\]}]|--|$))",
+          "captures": {
+            "1": { "name": "keyword.operator.arrow.freakscript" },
+            "2": { "name": "storage.type.primitive.freakscript" },
+            "3": { "name": "storage.type.generic.freakscript" }
+          }
         },
+        { "include": "#generic-type" },
         {
           "name": "storage.type.generic.freakscript",
-          "match": "\\b(?:maybe|result)\\b(?=\\s*<)|(?<=: |-> |[<,(]|, )(?:maybe|result)\\b(?=\\s*(?:[=,)>{\\]}]|$))|\\b(?:List|Map)\\b"
+          "match": "\\b(?:List|Map)\\b"
+        }
+      ]
+    },
+    "generic-type": {
+      "begin": "\\b(maybe|result|List|Map)\\s*(<)",
+      "end": ">|$",
+      "beginCaptures": {
+        "1": { "name": "storage.type.generic.freakscript" },
+        "2": { "name": "keyword.operator.comparison.freakscript" }
+      },
+      "endCaptures": {
+        "0": { "name": "keyword.operator.comparison.freakscript" }
+      },
+      "patterns": [
+        { "include": "#generic-type" },
+        {
+          "name": "storage.type.primitive.freakscript",
+          "match": "\\b(?:int|num|word|bool|void|any)\\b"
+        },
+        {
+          "name": "entity.name.type.freakscript",
+          "match": "\\b[A-Z][a-zA-Z0-9_]*"
         }
       ]
     },
