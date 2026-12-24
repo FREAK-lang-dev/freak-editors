@@ -92,7 +92,7 @@
             {
               "comment": "Only a body that reads like code and closes on this line is evaluated (bible 1.2). Any other brace, such as \"{\" or JSON text, is literal and must not swallow the closing quote.",
               "name": "meta.interpolation.freak",
-              "begin": "\\{(?=\\s*[a-zA-Z0-9_(+\\-!~](?:[^\"\\\\{}:]|::|\\\\.)*\\})",
+              "begin": "\\{(?=\\s*[a-zA-Z0-9_(+\\-!~](?:\\\\\"(?:[^\"\\\\{}]|\\\\[^\"])*\\\\\"|[^\"\\\\{}:]|::|\\\\[^\"])*\\})",
               "end": "\\}",
               "beginCaptures": {
                 "0": { "name": "punctuation.section.interpolation.begin.freak" }
@@ -303,7 +303,7 @@
       "patterns": [
         {
           "name": "keyword.control.freak",
-          "match": "\\b(if|else|when|while|repeat\\s+until|repeat\\s+while|repeat|until|times\\s+with|times|training\\s+arc|for|in|give\\s+back|bringing\\s+back|check\\s+result|check\\s+route|check|got)\\b"
+          "match": "\\b(if|else|when|while|repeat\\s+until|repeat\\s+while|repeat|until|times\\s+with|times|training\\s+arc|for(?!\\s+science\\b)|in|give\\s+back|bringing\\s+back|check\\s+result|check\\s+route|check|got)\\b"
         },
         {
           "name": "keyword.control.freak",
@@ -386,7 +386,14 @@
         {
           "comment": "`power`, `prob` and `mood` are ordinary names unless used as a type.",
           "name": "storage.type.special.freak",
-          "match": "\\b(?:route\\b|(?:power|causality)(?=<|::)|prob(?=\\s*\\[)|(?<=: )mood\\b|(?<=-> )mood\\b)"
+          "match": "\\b(?:route\\b|(?:power|causality)(?=<|::)|prob(?=\\s*\\[))"
+        },
+        {
+          "match": "(?:(?<!:):|(->))\\s*(mood)\\b",
+          "captures": {
+            "1": { "name": "keyword.operator.arrow.freak" },
+            "2": { "name": "storage.type.special.freak" }
+          }
         }
       ]
     },
