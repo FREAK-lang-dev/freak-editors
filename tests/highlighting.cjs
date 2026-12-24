@@ -9,6 +9,7 @@ const oniguruma = require('vscode-oniguruma');
   const dir = path.join(__dirname, '../vscode/freak-lang/syntaxes');
   const files = {
     'source.freak': 'freak.tmLanguage.json',
+    'source.freakscript': 'freakscript.tmLanguage.json',
     'text.html.koma': 'koma.tmLanguage.json',
     'markdown.freak.codeblock': 'markdown-freak.tmLanguage.json',
   };
@@ -141,6 +142,26 @@ const oniguruma = require('vscode-oniguruma');
     ['pilot after = 1', ['pilot', 'keyword.declaration.freak'], ['pilot', 'string.quoted.double.freak', true]],
     ['-- done', ['done', 'comment.line.double-dash.freak']],
   ]);
+  // FreakScript differs from FREAK: every brace in a word interpolates, quotes
+  // nest unescaped, octal and exponents exist, and a quote is not a char.
+  await checkLines('source.freakscript', [
+    ['#!/usr/bin/env fks', ['env', 'comment.line.shebang.freakscript']],
+    ['say "got {names.join(", ")} and {len({"k": 1})} ok"',
+      ['join', 'entity.name.function.call.freak'], ['", "', 'string.quoted.double.freakscript'],
+      ['1', 'constant.numeric.integer.freakscript'], ['ok"', 'string.quoted.double.freakscript'],
+      ['ok"', 'meta.interpolation.freakscript', true]],
+    ['pilot fire: word = "\\u{1F525}"', ['word', 'storage.type.primitive.freakscript'],
+      ['\\u{1F525}', 'constant.character.escape.freakscript']],
+    ['pilot big = 0o17 + 2.5e-3', ['big', 'variable.other.freakscript'],
+      ['0o17', 'constant.numeric.octal.freakscript'], ['2.5e-3', 'constant.numeric.float.freakscript']],
+    ['say big', ['big', 'storage.type.primitive.freakscript', true]],
+    ['curse "Kasumi saw everything"', ['curse', 'keyword.control.flow.freakscript']],
+    ['prob[0.3] chance { say 1 }', ['prob', 'keyword.other.freakscript'], ['chance', 'keyword.other.freakscript']],
+    ['task double(x) => x * 2', ['double', 'entity.name.function.freakscript']],
+    ['for each i in 0..10 step 2 { }', ['step', 'keyword.control.freakscript']],
+    ['pilot snap = copy || seen', ['copy', 'keyword.declaration.freakscript']],
+    ['pilot ys = xs.copy()', ['copy', 'entity.name.function.call.freak']],
+  ]);
   await checkLines('text.html.koma', [
     ['@-- @cue comment', ['@cue', 'comment.line.koma']],
     ['@koma counter', ['counter', 'entity.name.function.koma']],
@@ -166,11 +187,14 @@ const oniguruma = require('vscode-oniguruma');
     ['@cue bump {'],
     ['  stir count = 2', ['stir', 'keyword.control.koma']],
     ['```'],
+    ['```fks'],
+    ['curse "no"', ['curse', 'keyword.control.flow.freakscript']],
+    ['```'],
     ['stir outside', ['stir', 'keyword.control.koma', true]],
     ['```text'],
     ['@koma plain', ['@koma', 'keyword.control.koma', true]],
     ['```'],
   ]);
   registry.dispose();
-  console.log(`VS Code: ${cases.length + names.length} FREAK token checks plus Kamishibai and Markdown scopes passed`);
+  console.log(`VS Code: ${cases.length + names.length} FREAK token checks plus FreakScript, Kamishibai and Markdown scopes passed`);
 })().catch(error => { console.error(error); process.exitCode = 1; });

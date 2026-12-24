@@ -82,7 +82,9 @@ want live V4 diagnostics on the unsaved buffer.
 - Syntax highlighting for `.fk` files
 - Highlighting for Kamishibai `.koma` templates, including embedded FREAK in
   cues, code blocks, and expression holes
-- Syntax highlighting for Markdown fences tagged `freak`, `fk` or `koma`
+- Syntax highlighting for FreakScript `.fks` files
+- Syntax highlighting for Markdown fences tagged `freak`, `fk`, `koma`,
+  `freakscript` or `fks`
 - 32 code snippets for common patterns, including the 0.15 loops
 - Bracket matching and auto-closing
 - Comment toggling (`--`)

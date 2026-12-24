@@ -67,6 +67,7 @@ def package(output: Path, version: str) -> list[Path]:
             "extension.js", "toolchain.js", "language-configuration.json",
             "syntaxes/freak.tmLanguage.json", "syntaxes/koma.tmLanguage.json",
             "syntaxes/markdown-freak.tmLanguage.json", "koma-language-configuration.json",
+            "syntaxes/freakscript.tmLanguage.json", "freakscript-language-configuration.json",
             "icons/freak-file.svg",
             "snippets/freak.json",
         ])

@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Highlight FreakScript `.fks` files, scripts that start with an `fks` shebang,
+  and `freakscript` or `fks` code fences in Markdown.
 - Stop a literal `{` in a string (`"{"`, JSON text) or a lifetime (`'a`) from
   colouring the rest of the file as a string.
 - Highlight bitwise operators, `=>`, number suffixes, `dyn`, `move`, `as`, the

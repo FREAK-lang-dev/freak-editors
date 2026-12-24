@@ -26,6 +26,7 @@ def verify(artifacts: Path, version: str) -> None:
         languages = {item["id"]: item for item in manifest["contributes"]["languages"]}
         assert ".fk" in languages["freak"]["extensions"]
         assert ".koma" in languages["koma"]["extensions"]
+        assert ".fks" in languages["freakscript"]["extensions"]
         for item in languages.values():
             for filename in [item["configuration"], *item.get("icon", {}).values()]:
                 assert "extension/" + filename.removeprefix("./") in names
